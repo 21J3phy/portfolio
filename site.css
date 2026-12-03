@@ -338,6 +338,8 @@ body.onfoot #pad button[data-key="c"]{display:inline-block}
   #morehint{bottom:calc(24px + var(--safe));left:auto;right:16px;transform:translate(0,12px)}#morehint.on{transform:none}#morehint.on:active{transform:translateY(1.5px)}
 }
 @media(max-width:620px){.btn{height:36px;padding:0 11px;font-size:13px}}
+/* a narrow phone: the bar holds the name, the sound, Blog and Résumé, so everything in it packs a little closer */
+@media(max-width:420px){.top{gap:5px}.top .face{padding:4px}.nav{gap:4px}.top .key{padding:0 9px;letter-spacing:.07em}.key.blog{gap:5px}.knobwrap{padding:0}.brand .lcd{padding:0 9px}.brand b{letter-spacing:.06em}}
 
 #route{position:relative;z-index:2;pointer-events:none}
 /* On the road the page does not scroll: wheel, touch and keys run the film (drive/main.js), and the sections fold away. Without the road it is an ordinary page again. */
@@ -375,6 +377,20 @@ body.onsign{cursor:pointer}
 .startbtn:hover b{text-shadow:0 0 14px #ffb193,0 0 4px #fff}
 .startbtn:active{transform:scale(.965)}
 .startbtn:active span{background:radial-gradient(circle at 50% 70%,#2c2e33 0%,#141518 60%,#0a0b0c 100%)}
+/* the newest blog post, as a lit window on its own faceplate; the Blog key in the bar has its lamp lit too */
+.latest{display:flex;width:fit-content;max-width:100%;margin-top:clamp(16px,2.6vh,24px);gap:6px;text-decoration:none;transition:transform .08s}
+.latest .lcd{flex:1;min-width:0;padding:9px 16px 10px}
+.latest small{display:flex;align-items:center;gap:8px;font:600 9.5px/1 var(--sans);font-stretch:110%;letter-spacing:.12em;text-transform:uppercase;color:rgba(200,224,255,.72);text-shadow:none}
+.latest small i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--led);box-shadow:0 0 6px 1px rgba(255,74,28,.85);animation:lamp 2.6s ease-in-out infinite}
+.latest b{display:block;margin-top:7px;font:600 16px/1.2 var(--sans);font-stretch:104%;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.latest .go{flex:none;display:flex;align-items:center;align-self:stretch;padding:0 14px;border-radius:6px;border:1px solid #030304;background:var(--keyup);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 2px rgba(0,0,0,.5),0 2px 3px rgba(0,0,0,.65);font:600 10.5px/1 var(--sans);font-stretch:110%;letter-spacing:.1em;text-transform:uppercase;color:var(--legend);text-shadow:0 0 7px rgba(255,232,206,.5);transition:color .15s,text-shadow .15s}
+.latest .go::after{content:"";width:6px;height:6px;margin-left:8px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
+.latest:hover .go{color:#fff;text-shadow:0 0 10px rgba(255,232,206,.95)}
+.latest:hover b{color:#fff}
+.latest:active .go{transform:translateY(1.5px);background:var(--keydn);box-shadow:inset 0 2px 5px rgba(0,0,0,.8)}
+.key.blog .led{width:6px;height:6px;border-radius:50%;background:var(--led);box-shadow:0 0 6px 1px rgba(255,74,28,.85);animation:lamp 2.6s ease-in-out infinite}
+@keyframes lamp{50%{opacity:.45;box-shadow:0 0 3px rgba(255,74,28,.5)}}
+@media(prefers-reduced-motion:reduce){.latest small i,.key.blog .led{animation:none}}
 .scrollhint,.pagehint{align-items:center;gap:10px;margin-top:clamp(16px,2.6vh,26px);color:rgba(255,255,255,.68);font:400 13.5px/1.3 var(--sans)}
 .scrollhint{display:flex}
 body.no3d .only-tour{display:none}
@@ -389,6 +405,7 @@ body.no3d .only-tour{display:none}
   .startbtn{width:94px;height:94px}
   .herokeys{flex-wrap:wrap;max-width:calc(100% - 112px)}
   .scrollhint,.pagehint{margin-top:14px}
+  .latest{margin-top:16px}.latest .lcd{padding:8px 12px 9px}.latest b{font-size:14.5px}.latest .go{padding:0 11px}
 }
 @keyframes wheel{50%{transform:translateY(6px);opacity:.3}}
 .tail{display:none;position:relative;z-index:2;height:70vh}
