@@ -53,7 +53,7 @@ const samples = Math.max(0, ...Array.from(sampleCounts).filter(n => n <= (tier =
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.12, 20000);
 const progressEl = $('#loadbar'), labelEl = $('#loadlabel');
-let loadedParts = 0; const progress = label => { loadedParts++; const k = Math.min(1, loadedParts / 5); if (progressEl) progressEl.style.width = k * 100 + '%'; $('#ldNeedle')?.setAttribute('transform', `rotate(${-120 + 240 * k} 100 100)`); const pc = $('#ldPct'); if (pc) pc.textContent = Math.round(k * 100) + '%'; if (label && labelEl) labelEl.textContent = label; };
+let loadedParts = 0; const progress = label => { loadedParts++; const k = Math.min(1, loadedParts / 5); if (progressEl) progressEl.style.width = k * 100 + '%'; const nd = $('#ldNeedle'); if (nd) nd.style.transform = `rotate(${-120 + 240 * k}deg)`; const pc = $('#ldPct'); if (pc) pc.textContent = Math.round(k * 100) + '%'; if (label && labelEl) labelEl.textContent = label; };
 
 // The car is the biggest download, so it starts first; the road is laid while it comes. What stands at the
 // destinations is not built yet (see the end of this file).
