@@ -149,7 +149,8 @@ There are three ways to see it, switched by the control at the top (`setMode` in
 - `models/` — procedural models (`kit.js` is the shared material and mesh-merging kit).
   `dev/preview.html?m=hopper&fn=createHopper` previews one (not deployed).
 - `data/` — the recorded runs and the neuron recipe; `dev/tools/` holds the scripts that exported the runs.
-- `blog/` — the blog (`/blog`), written as a Notes app.
+- `blog/` — the blog (`/blog`), written as a Notes app. Its link preview, `blog/og.png`, is a plain screenshot of the newest post as the page shows
+  it: `/blog#<post>` in a 600 × 315 window at 2× (1200 × 630).
 - `wake.js` — the lattice-Boltzmann flow solver behind the live figure in the vortex-propulsion card.
 - `vendor/three/` — three.js r186 and the addons used (GLTFLoader, HDRLoader, post-processing).
   `vendor/meshopt/` — the mesh decoder for the car and the arm.
