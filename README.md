@@ -16,12 +16,14 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   round it). A click gives the mouse to the camera (Escape takes it back); with it, a click reads the sign in the
   middle of the view. The wall, the rail, the car and whatever stands at the stops are solid. E beside the car gets
   back in.
-- **Classic** (`?mode=page`; the road is not loaded at all): the same work as an ordinary scrolling page, given the
-  same care. The drive's opening frame is its cover; each project sits beside a still of its exhibit taken on the
+- **Plain page** (`?mode=page`; the road is not loaded at all): the same work as an ordinary scrolling page, given
+  the same care. Anyone whose system asks for reduced motion gets this view first, with a line saying why and
+  how to open the road (`window.__page` in the head of `index.html`; `?mode=tour` or `?mode=free` overrides it). The drive's opening frame is its cover; each project sits beside a still of its exhibit taken on the
   road (`img/stops/`, captured from the drive itself), alternating sides, with the picture holding its place while
   the write-up scrolls past; things arrive as they are scrolled to; an index runs down the side on a wide screen;
   the last section and the foot are dark. Its rules are the "classic view" block in `site.css`, and it works
-  without WebGL and (apart from the reveals) without scripts.
+  without WebGL and (apart from the reveals) without scripts. If a sign's wording changes, re-capture the still
+  that shows it (1600 × 1000, the interface hidden, `cwebp -q 82`).
 
 - The page is a hero and twelve sections. Each section is a **destination** on the road: a turnout with that
   project's model standing in it, announced by a green guide sign.
@@ -33,8 +35,12 @@ There are three ways to see it, switched by the control at the top (`setMode` in
 - **The page itself does not scroll** while the road is up. A page long enough to hold the film would be a hundred
   screens tall, and a browser's own scrolling cannot be nudged along without fighting it; so wheel, touch and keys
   move the film instead, through a spring, and nothing starts or stops with a jerk (`stepScroll`, `push`, `cutTo`).
-  Arrow keys, Page Up/Down, space, Home and End work. A jump (a route dot, the Contact button, a `#hash`) is a cut
-  to that destination, not a fast-forward. The credits come up as a card when the film ends.
+  ↑/↓, Page Up/Down, space, Home and End work. A jump (a route dot, the Contact button, a `#hash`) is a cut
+  to that destination, not a fast-forward. The credits come up as a strip beside the map when the film ends.
+- **Nobody has to scroll through it.** ← and → go from one stop to the next, landing in front of its sign; Enter
+  opens that stop's write-up and Escape closes it. The same three things are keys beside the map (previous,
+  Stops, next, Read more), and Stops opens a list of all twelve (`stepStop`, `readHere`, `openList` in
+  `drive/main.js`).
 - **At a destination the driver gets out**: by the driver's door, round the bonnet and up to the sign, which he
   reads. Then he **looks the exhibit over the way that exhibit asks to be looked at**, which is different at every
   stop (`tour(...)` in `drive/exhibits.js`: the places he goes, in order, what he faces at each, whether he gets
@@ -48,9 +54,12 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   at something the view goes in past his shoulder to a close view of that thing, from his side of it; there a drag
   goes round it (pinch, or ctrl + wheel, moves in and out). He walks as fast as the film is run and faces the way
   he is going (`planWalk`, `walkAt`, `stepSeq`, `placePerson`). With reduced motion he stays in his seat.
+- **While he reads the sign the view goes square on to it**, close enough to read every line without opening
+  anything (`READ` and `seq.read` in `drive/main.js`, from the board's own centre and size: `e.sign`). A drag
+  leans the view round it.
 - **Every project opens with three plain lines**, written for someone deciding in a minute whether to read on: the
-  goal (why), what I did, and the result (`<dl class="brief">` in `index.html`). The signs print them, the Classic
-  view leads with them, and the full technical write-up sits underneath for anyone who wants it.
+  goal (why), what I did, and the result (`<dl class="brief">` in `index.html`). The signs print them, the plain
+  page leads with them, and the full technical write-up sits underneath for anyone who wants it.
 - **Most stops get one look; two where there are two different things to see** (the MARS lab's model and its robot,
   the desk's terminal and its phone: `VIEWS` in `drive/exhibits.js`). A stop is only as long as it has things to
   look at (`stage()` in `drive/main.js`).
@@ -59,7 +68,8 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   whoever is arriving, and its sign stands beside it, in line with its front and facing the same way. It is printed
   from the page's own markup: the heading, the opening
   paragraph, the first picture and the headline numbers (`makeSign`, `placeSign` in `drive/exhibits.js`). Nothing
-  written appears over the road by itself. Clicking the sign opens that project's full write-up as a panel; Escape,
+  written appears over the road by itself. On a screen taller than it is wide the board is upright (1.8 × 2.4 m
+  instead of 2.8 × 1.75 m: `SIGN`), so a phone can fill its width with it. Clicking the sign opens that project's full write-up as a panel; Escape,
   the ×, a click elsewhere or scrolling on closes it. The write-ups are still ordinary HTML in `index.html`: they
   are simply not displayed while the road is (`.dest` in `site.css`), and are the whole page when it is not.
 - The car's speed is how fast the film is moving: about 75 mph when it is driving itself, up to 85 mph (`VCAP`) when it
@@ -68,7 +78,7 @@ There are three ways to see it, switched by the control at the top (`setMode` in
 - The **dashboard** shows it: speedometer, gear and revs, a brake lamp, elevation and trip distance. The **map** in
   the other corner is the road from above, turned so the car points up: mountain on one side, sea on the other, the
   driven part in orange, the destinations numbered, with the next stop, its distance, the distance left and the
-  stops passed beside it (`drive/minimap.js`). It steps aside while a write-up is open over its corner. 
+  stops passed beside it (`drive/minimap.js`); parked, it names the stop it is at. It steps aside while a write-up is open over its corner. 
 - **Sound** is off until the Sound button is pressed (a browser will not play any before a click anyway), and
   neither the code nor the recordings load until then: `drive/sound.js`, `drive/assets/audio/`.
 - **The opening** is a title frame: a low three-quarter shot of the car on the right (nose-on above the words on a
@@ -95,13 +105,17 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   furniture, the HOPPER rover at full size replaying a recorded MuJoCo walk and jump (`data/hopper-run.json`), and a
   billboard plotting the 344-neuron Lazy Genius recipe (`data/lazy-recipe.json`).
 - All content is plain HTML in `index.html`. Without WebGL2, without scripts, or with `?page`, the same page shows
-  without the road, write-ups and all.
+  without the road, write-ups and all. **Everything the interface itself says** (key legends, hints, what is read
+  out, the text on the exhibits' own screens) is in `drive/copy.js`.
+- The hero and the foot carry the **Purdue Hackers webring** keys (previous, ring, next:
+  `ring.purduehackers.com`).
   `#spareme` and `#silk` land on Software.
 
 ## What is photographed and what is built
 
 - **Sky, sun, far coast, haze**: Poly Haven's "Table Mountain 1" HDRI (CC0). The tonemapped panorama is the
-  backdrop (`drive/assets/sky_8k.webp`, `sky_4k.webp` on phones: its upper band, down to −22.5°); a 512-pixel HDR
+  backdrop (`drive/assets/sky_4k.webp` first, swapped for `sky_8k.webp` once the first frame is up, except on
+  phones: its upper band, down to −22.5°); a 512-pixel HDR
   (`sky_env.hdr`) lights and reflects in everything. The sun light's direction comes from the photograph.
 - **Road and rock**: Poly Haven's scanned PBR textures (asphalt_02, cliff_side, aerial_rocks_02; CC0) on geometry
   extruded along the route: a cross-section from the ridge above the road down to the sea, displaced with noise.
@@ -144,7 +158,8 @@ There are three ways to see it, switched by the control at the top (`setMode` in
 - `drive/minimap.js` — the map in the corner.
 - `drive/sound.js` — engine, road, wind, sea and the small sounds; `dev/sound.html` is a page for listening to it
   on its own with every input on a slider.
-- `drive/exhibits.js` — what stands at each destination, and its playback.
+- `drive/exhibits.js` — what stands at each destination, its sign, and its playback.
+- `drive/copy.js` — every string the interface says or reads out (`T`, and `say(key, values)` to fill one in).
 - `drive/assets/` — the car, the driver, the sky, the textures and (`audio/`) the recordings. `dev/tools/pack_car.mjs` repacks the car from the original.
 - `models/` — procedural models (`kit.js` is the shared material and mesh-merging kit).
   `dev/preview.html?m=hopper&fn=createHopper` previews one (not deployed).
@@ -183,13 +198,27 @@ is switched on. What keeps it quick:
 - Phones and 4-core machines get the low tier (`?tier=low` to try it): the 4k sky, fewer boulders and scrub, a
   smaller shadow map, 2× instead of 4× antialiasing. Reduced motion takes the give out of the scroll, with no shake or smear.
 - `performance.getEntriesByType('mark')` shows the start-up milestones: `world`, `car`, `assets`, `compiled`,
-  `first-frame`. The loader offers the page without the road after 15 s.
+  `first-frame`. The loader carries two keys from the start (read it as a page; the résumé), and lights them up
+  if the road is still loading after 2.5 s.
+
+## Accessibility
+
+- **Keyboard**: a skip link is the first stop of Tab (to the plain page from the road, to the projects from the
+  page). ←/→, Enter and Escape drive the tour; every key on the faceplates is a real button with a visible focus
+  ring. The Stops list takes ↑/↓, Home and End.
+- **Screen readers**: the road is one `aria-hidden` canvas, and everything on it is also said: arriving at a stop,
+  what its sign says, a write-up opening, the end of the road (`announce` and the `#say` live region). A write-up
+  is a labelled dialog that takes focus and gives it back; the picture viewer keeps Tab inside itself.
+- **Motion**: reduced motion gets the plain page first; on the road it takes out the camera's shake and smear.
+- **Reading**: body text and sign text meet 4.5:1; the small grey (`--ink3`) and the signs' orange were darkened
+  for it. Headings go h1, h2, h3 with none skipped, and every picture has its alt.
 
 ## Phones
 
 Everything above works by touch. A swipe up or down runs the film and a sideways drag looks around; on a tall
 screen the camera stands further back so a sign fits across; a write-up opens as a sheet from the bottom; free
-drive has four on-screen buttons; the classic view is a single column. Phones get the low graphics tier.
+drive has four on-screen buttons; the plain page is a single column. The signs are upright boards, so one fills
+the screen's width when he reads it. Phones get the low graphics tier.
 
 ## Local preview
 

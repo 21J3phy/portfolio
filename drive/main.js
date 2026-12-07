@@ -14,6 +14,7 @@ import createCar from './car.js';
 import { buildExhibits, VIEWS } from './exhibits.js';
 import { loadPerson } from './person.js';
 import { createMinimap } from './minimap.js';
+import { T, say } from './copy.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -59,9 +60,9 @@ let loadedParts = 0; const progress = label => { loadedParts++; const k = Math.m
 // destinations is not built yet (see the end of this file).
 const carLoading = createCar();
 await Promise.race([Promise.all([document.fonts.load('500 40px Archivo'), document.fonts.load('700 40px Archivo')]).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
-progress('Laying the road');
+progress(T['loader.steps'][1]);
 const world = buildWorld(scene, renderer, route, stops, { tier });
-performance.mark('world'); progress('Fetching the car');
+performance.mark('world'); progress(T['loader.steps'][2]);
 // compile for the buffer the scene is actually drawn into, without blocking on it
 const precompile = o => { renderer.setRenderTarget(composer.readBuffer); const p = renderer.compileAsync(o, camera, scene).catch(() => {}); renderer.setRenderTarget(null); return p; };
 const exhibits = buildExhibits(scene, route, stops, { tier, shoulderAt: world.shoulderAt, carEdgeAt: s => laneAt(s) + 0.92, prepare: groups => Promise.all(groups.map(precompile)) });
@@ -74,9 +75,9 @@ scene.add(car); performance.mark('car');
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 5.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.012; blob.renderOrder = 2; car.add(blob);
 }
-progress('Waiting for the light');
+progress(T['loader.steps'][3]);
 await Promise.all([world.env.catch(e => console.warn('environment', e)), world.ready]); performance.mark('assets');
-progress('Starting the engine');
+progress(T['loader.steps'][4]);
 
 // post: the sun and its glints bloom a little; then one pass develops the picture (tone mapping, colour space) and
 // adds the lens: slight vignette, grain, and a smear toward the edges at speed
@@ -126,13 +127,14 @@ const LEG = coarse ? 2300 : 3000, CRUISE = 290;   // px of scroll for a stretch 
 const VCAP = 38, WALKCAP = 520;                   // the car's top speed, m/s (85 mph), however hard it is scrolled; and the fastest a stop will play, px/s (a jog)
 const tl = { u: 0, set: false, snapped: false, film: 0, dFilm: 0 };
 const FILM = 1 / 620;                             // seconds of the exhibits' own motion per pixel scrolled
-// A stop, in px of scroll: getting out, walking to the sign, reading it, then for each thing there is to look at the
-// walk to it and the look, then the walk back and getting in. So a stop with one thing to see is shorter than the
+// A stop, in px of scroll: getting out, walking to the sign, reading it (the view goes in to the board, so this is
+// long enough to read three sentences in), then for each thing there is to look at the walk to it and the look, then
+// the walk back and getting in. So a stop with one thing to see is shorter than the
 // MARS lab's two. Kept per stop as fractions of its length (out, sign, pts, back, in) and its length (halt).
 const K = coarse ? 0.78 : 1;
 function stage(n) {
-  const px = [200, 380, 1050, 420, n * 1620, n ? 1000 : 0, n ? 300 : 0, n ? 100 : 0].map(v => v * K), halt = px.reduce((a, b) => a + b, 0), at = i => px.slice(0, i).reduce((a, b) => a + b, 0) / halt;
-  return { halt, n, out: [at(1), at(2)], sign: [at(2), at(3)], pts: [at(4), at(5)], back: [at(5), at(6)], in: [at(6), at(7)], end: at(3) + 0.03 };
+  const px = [200, 380, 1050, 900, n * 1620, n ? 1000 : 0, n ? 300 : 0, n ? 100 : 0].map(v => v * K), halt = px.reduce((a, b) => a + b, 0), at = i => px.slice(0, i).reduce((a, b) => a + b, 0) / halt;
+  return { halt, n, out: [at(1), at(2)], sign: [at(2), at(3)], pts: [at(4), at(5)], back: [at(5), at(6)], in: [at(6), at(7)], read: (at(3) + at(4)) / 2 };   // (read: the middle of the time at the sign, where a jump to this stop lands)
 }
 let BEAT = stage(1);                              // the stop the film is in (set as it goes)
 const seg = (x, [a, b]) => clamp((x - a) / (b - a), 0, 1);
@@ -145,7 +147,7 @@ function measure() {
   introY = Math.max(1, innerHeight * 0.62);
   let from = introY, fromS = stops[0].s;
   for (const st of stops.slice(1)) { st.last = st === stops.at(-1); st.beat = stage(st.last ? 0 : VIEWS[st.id] ?? 1); st.from = from; st.fromS = fromS; st.y0 = from + LEG; st.y1 = st.y0 + st.beat.halt; from = st.y1; fromS = st.s - PARK; }
-  vs.max = stops.at(-1).y0 + stops.at(-1).beat.halt * stops.at(-1).beat.end;     // the road ends at the last stop: he stays by its sign
+  vs.max = stops.at(-1).y0 + stops.at(-1).beat.halt * stops.at(-1).beat.read;    // the road ends at the last stop: he stays reading its sign
 }
 /** Jump the film to u: a cut, not a fast-forward. */
 function cutTo(u) { vs.pos = vs.target = clamp(u, 0, vs.max); vs.vel = 0; vs.cutNow = true; }
@@ -170,7 +172,7 @@ function stepScroll(dt) {
 }
 {
   // wheel, touch and keys; anything inside an open write-up (or the lightbox) scrolls that instead
-  const inside = e => e.target.closest?.('.dest.open, #lightbox, .lb, input, textarea, select');
+  const inside = e => e.target.closest?.('.dest.open, #lightbox, .lb, #stoplist, input, textarea, select');
   const active = () => mode !== 'page';
   addEventListener('wheel', e => {
     if (!active() || inside(e)) return; e.preventDefault(); if (e.ctrlKey || mode !== 'tour') return;
@@ -192,6 +194,9 @@ function stepScroll(dt) {
     const k = e.key, d = k === 'ArrowDown' ? 170 : k === 'ArrowUp' ? -170 : k === 'PageDown' || (k === ' ' && !e.shiftKey) ? 800 : k === 'PageUp' || (k === ' ' && e.shiftKey) ? -800 : 0;
     if (k === ' ' && e.target.closest?.('button, a, summary')) return;
     if (d) { e.preventDefault(); push(d); } else if (k === 'Home') { e.preventDefault(); cutTo(0); } else if (k === 'End') { e.preventDefault(); cutTo(vs.max); }
+    // left and right go stop to stop; Enter opens the write-up of the stop he is at (or the next one, from the road)
+    else if ((k === 'ArrowRight' || k === 'ArrowLeft') && !e.target.closest?.('video, audio, [role="slider"]')) { e.preventDefault(); stepStop(k === 'ArrowRight' ? 1 : -1); }
+    else if (k === 'Enter' && !e.repeat && !e.target.closest?.('button, a, summary, video, [tabindex="0"]')) { e.preventDefault(); readHere(); }
   });
   // links to a section (the Contact button, a #hash in the address) cut to that destination
   const alias = { spareme: 'software', silk: 'software', lazygenius: 'neurons', top: 'start' };
@@ -286,6 +291,7 @@ function poseCar(dt, ds, lane, yaw, steer) {
 // then the same keys walk him about (see "on foot" below).
 const keys = new Set(), free = { yaw: 0, steer: 0, q: 0, goal: 0, st: null, step: 0 };
 const pressed = (...k) => k.some(x => keys.has(x));
+const kbd = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>');   // "[W] walk" → a key cap
 function stepFree(dt) {
   const walking = man.on;
   const gas = walking ? 0 : (pressed('w', 'arrowup') ? 1 : 0), brk = walking ? 1 : (pressed('s', 'arrowdown', ' ') ? 1 : 0), turn = walking ? 0 : (pressed('d', 'arrowright') ? 1 : 0) - (pressed('a', 'arrowleft') ? 1 : 0);
@@ -309,9 +315,10 @@ function stepFree(dt) {
   poseCar(dt, ds, lane, free.yaw, free.steer);
   drive.view = turnTo(drive.view ?? a.heading, a.heading - free.yaw * 0.85, 1 - Math.exp(-dt * 3.5));   // the camera swings in behind it
   const near = man.on && man.phase === 'walk' && Math.hypot(man.pos.x - man.door.x, man.pos.z - man.door.z) < 2.3;
-  show('freebtn', !person ? '' : !man.on ? (Math.abs(drive.v) < 0.3 ? 'Get out' : '') : near ? 'Get in' : '', t => { const b = $('#outBtn'); if (b) { b.hidden = !t; b.firstChild.textContent = t + ' '; } });
+  show('freebtn', !person ? '' : !man.on ? (Math.abs(drive.v) < 0.3 ? T['free.out'] : '') : near ? T['free.in'] : '', t => { const b = $('#outBtn'); if (b) { b.hidden = !t; b.firstChild.textContent = t + ' '; } });
   man.near = near;
-  show('onfoot', man.on && man.phase === 'walk', on => { document.body.classList.toggle('onfoot', on); const h = $('#freehint'); if (h) h.innerHTML = on ? '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run · <kbd>C</kbd> crouch · click for mouse look · <kbd>E</kbd> at the car' : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys drive · <kbd>E</kbd> gets out'; for (const b of $$('#pad button')) { const t = { w: on ? 'Walk' : 'Go', s: on ? 'Back' : 'Brake' }[b.dataset.key]; if (t) b.textContent = t; } });
+  show('onfoot', man.on && man.phase === 'walk', on => { document.body.classList.toggle('onfoot', on); const h = $('#freehint'); if (h) h.innerHTML = kbd(on ? T['free.hint.walk'] : T['free.hint.drive']); for (const b of $$('#pad button')) { const t = { w: on ? T.pad.walk : T.pad.go, s: on ? T.pad.back : T.pad.brake, c: T.pad.crouch }[b.dataset.key]; if (t) b.textContent = t; } });
+  if (panel.open && Math.abs(drive.v) > 1.5) closePanel();   // (a write-up opened from the car shuts when it drives off)
 }
 function freeAct() {
   if (!person) return;
@@ -407,7 +414,7 @@ function stepMan(dt) {
 let mode = 'tour';
 function goStop(st) {
   if (mode === 'free') { if (man.on) endMan(); drive.s = st.i ? st.s - PARK : st.s; drive.lane = laneAt(drive.s); drive.v = 0; free.yaw = 0; free.st = null; free.q = 0; camState.ready = false; }
-  else cutTo(st.i ? st.y0 + st.beat.halt * (st.last ? st.beat.end - 0.03 : st.beat.sign[1] + 0.02) : 0);
+  else cutTo(st.i ? st.y0 + st.beat.halt * st.beat.read : 0);   // (in front of its sign, reading it)
 }
 function setMode(m) {
   if (m === mode) return; const was = mode; mode = m;
@@ -466,6 +473,8 @@ const camState = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 40,
 const frameOf = (s, pos, out) => { const a = route.at(s, Q); return out.copy(a.p).addScaledVector(a.t, pos[0]).addScaledVector(a.r, pos[1]).setY(a.p.y + pos[2]); };
 function carFrame(pos, out) { const h = drive.view ?? route.at(drive.s, Q).heading, sn = Math.sin(h), cs = Math.cos(h); out.set(car.position.x + sn * pos[0] - cs * pos[1], car.position.y + pos[2], car.position.z + cs * pos[0] + sn * pos[1]); return out; }
 const side = () => innerWidth >= 900;
+// the view that reads a sign: its lens, how much of the frame's width the board takes ([wide screen, phone]) and at most how much of its height, how far to the reader's right it stands, and how far below the board's middle it aims (so the board sits above the dashboard)
+const READ = { fov: 34, wide: [0.6, 0.94], high: 0.7, right: 0.35, drop: 0.045 };
 function directCamera(dt) {
   if (window.__drive?.cam) { const f = window.__drive.cam; frameOf(f.s ?? drive.s, f.pos, camera.position); frameOf(f.s ?? drive.s, f.look, v3); camera.lookAt(v3); camera.fov = f.fov || 45; camera.clearViewOffset(); camera.updateProjectionMatrix(); return; }   // dev: a camera pinned to the road
   const [st, d] = nearestStop(drive.s);
@@ -493,9 +502,19 @@ function directCamera(dt) {
     // goes in and out.
     const ks = man.on ? seq.low : seq.study, kc = ks * ks * (3 - 2 * ks), I = man.on ? null : seq.at;
     if (kc > 0.001 && seq.focus && seq.focusSet) {
-      const az = Math.atan2(seq.pos.x - seq.focusAt.x, seq.pos.z - seq.focusAt.z) + (I?.side || 1) * 0.85 + look.yaw - (man.on ? man.yaw0 : 0), el = clamp((I?.el ?? 0.32) + look.pitch - (man.on ? man.pitch0 : 0), 0.04, 1.25), r = (I?.r || seq.focusR) * look.zoom * (camera.aspect < 0.9 ? 1.3 : 1), c = seq.focusAt;
+      const az = Math.atan2(seq.pos.x - seq.focusAt.x, seq.pos.z - seq.focusAt.z) + (I?.side || 1) * (I?.round ?? 0.85) + look.yaw - (man.on ? man.yaw0 : 0), el = clamp((I?.el ?? 0.32) + look.pitch - (man.on ? man.pitch0 : 0), 0.04, 1.25), r = (I?.r || seq.focusR) * look.zoom * (camera.aspect < 0.9 ? 1.3 : 1), c = seq.focusAt;
       v3b.set(c.x + Math.sin(az) * Math.cos(el) * r, Math.max(c.y + Math.sin(el) * r, seq.pos.y + 0.3), c.z + Math.cos(az) * Math.cos(el) * r);
       travelPos.lerp(v3b, kc); travelLook.lerp(c, kc); fov = lerp(fov, 40, kc);
+    }
+    // Reading the sign: the view goes in past him and squares up to the board, so its words fill the frame at a size
+    // that can be read (most of the width on a wide screen; all of it on a phone). A drag still leans the view round it.
+    const R = seq.sign, kr = man.on || !R ? 0 : seq.read * seq.read * (3 - 2 * seq.read);
+    if (kr > 0.001) {
+      const tan = Math.tan(THREE.MathUtils.degToRad(READ.fov * (tall ? 1.55 : 1) / 2));
+      const dist = Math.max(R.w / ((tall ? READ.wide[1] : READ.wide[0]) * 2 * camera.aspect * tan), R.h / (READ.high * 2 * tan)) * clamp(look.zoom, 0.6, 1.5), lean = clamp(look.yaw, -0.5, 0.5), up = clamp(look.pitch, -0.12, 0.3);
+      v3b.copy(R.c).addScaledVector(R.n, dist * Math.cos(lean)).addScaledVector(R.r, READ.right - dist * Math.sin(lean)); v3b.y += Math.max(0, dist - 4.2) * 0.16 + up * dist;
+      v3.copy(R.c); v3.y -= 2 * dist * tan * READ.drop;
+      travelPos.lerp(v3b, kr); travelLook.lerp(v3, kr); fov = lerp(fov, READ.fov, kr);
     }
   }
   // speed opens the lens and shakes it a little
@@ -522,7 +541,7 @@ function directCamera(dt) {
 // to the car, and the car waits for him. Like the car, he is not scrubbed by the scroll: the scroll says where he
 // should be and he walks there.
 const SEAT = [0.36, -0.2, 0.02];     // the driver's seat, in the car's own frame (x is the car's left)
-const seq = { st: null, built: false, fresh: false, q: 0, out: 0, d: 0, v: 0, L: 0, pts: [], len: [0], yaw: 0, camYaw: 0, shoulder: 0.62, pos: new THREE.Vector3(), face: new THREE.Vector3(), marks: [0], info: [], at: null, k: -1, study: 0, low: 0, focus: null, focusAt: new THREE.Vector3(), focusGoal: new THREE.Vector3(), focusR: 2, focusR0: 0, focusSet: false, since: 1 };
+const seq = { st: null, built: false, fresh: false, sign: null, read: 0, q: 0, out: 0, d: 0, v: 0, L: 0, pts: [], len: [0], yaw: 0, camYaw: 0, shoulder: 0.62, pos: new THREE.Vector3(), face: new THREE.Vector3(), marks: [0], info: [], at: null, k: -1, study: 0, low: 0, focus: null, focusAt: new THREE.Vector3(), focusGoal: new THREE.Vector3(), focusR: 2, focusR0: 0, focusSet: false, since: 1 };
 const fbox = new THREE.Box3();
 const look = { yaw: 0, pitch: 0, zoom: 1, drag: null, used: false, moved: 0 };
 let person = null;
@@ -536,6 +555,7 @@ function planWalk(st) {
   seq.focus = null; seq.focusSet = false; seq.focusR0 = 0; seq.since = 1; seq.info = []; seq.k = -1; seq.study = 0;
   const local = ([x, z]) => e.frame.localToWorld(new THREE.Vector3(x, 0, z)), stand = [];
   let sign;
+  seq.sign = e?.sign?.c ? e.sign : null;
   if (e?.sign) { sign = e.sign.stand.clone(); seq.face.copy(e.sign.face); }
   else { sign = at(7.5, Math.min(2.6, world.shoulderAt(st.s) - 0.9 - drive.lane)); seq.face.copy(sign).addScaledVector(a.r, 30); }   // not built yet: he goes and looks out over the drop
   const out = [door, w1, w2, sign];
@@ -572,7 +592,7 @@ function walkAt(q) {
 // where the film has him: how far out of his seat, how far along his way, by how far through the stop the scroll is
 function stepSeq(dt, now) {
   const st = person && !reduce ? now.st : null, q = now.q;
-  if (!st) { if (seq.st) { seq.st = null; seq.out = 0; seq.d = 0; seq.v = 0; seq.low = 0; seq.study = 0; seq.k = -1; seq.focus = null; } look.yaw = 0; look.pitch = 0; look.zoom = 1; show('inspect', false, on => document.body.classList.toggle('inspect', on)); if (panel.open) closePanel(); return; }
+  if (!st) { if (seq.st) { seq.st = null; seq.out = 0; seq.d = 0; seq.v = 0; seq.low = 0; seq.study = 0; seq.read = 0; seq.k = -1; seq.focus = null; } look.yaw = 0; look.pitch = 0; look.zoom = 1; show('inspect', false, on => document.body.classList.toggle('inspect', on)); if (panel.open && mode === 'tour' && panel.open !== now.st) closePanel(); return; }   // (with no driver to walk — not loaded yet, or reduced motion — a write-up can still be open at its own stop)
   const built = !!exhibits.list.find(x => x.st === st && x.ready)?.sign;
   if (seq.st !== st || seq.built !== built) { seq.st = st; seq.built = built; planWalk(st); seq.fresh = true; }
   BEAT = st.beat;
@@ -581,13 +601,15 @@ function stepSeq(dt, now) {
   if (!seq.fresh && !tl.snapped) { for (const k of [0.12, 0.88]) if ((seq.out < k) !== (out < k)) sound?.event((out > seq.out) === (k < 0.5) ? 'doorOpen' : 'doorClose'); }
   seq.v = seq.fresh || tl.snapped || dt <= 0 ? 0 : seq.v + ((d - seq.d) / dt - seq.v) * (1 - Math.exp(-dt * 10)); if (Math.abs(seq.v) < 0.03) seq.v = 0;
   seq.out = out; seq.d = d; seq.q = q; seq.fresh = false;
+  // at the sign, the view goes in to read it, and comes back out as he turns to the exhibit
+  { const r0 = BEAT.sign[1], r1 = BEAT.pts[0], w = r1 - r0, was = seq.read; seq.read = seq.sign && seq.k === 0 ? smooth(r0, r0 + w * 0.3, q) * (st.last ? 1 : 1 - smooth(r1 - w * 0.2, r1, q)) : 0; if (was < 0.5 && seq.read >= 0.5 && !tl.snapped) announce(say('say.sign', { label: st.label }), 3000); }
   // what he is looking at now
   const info = seq.k > 0 ? seq.info[seq.k - 1] : null, focus = info?.look || null;
   if (focus !== seq.focus && (focus || seq.study === 0)) { seq.focus = focus; seq.focusSet = false; seq.focusR0 = 0; seq.since = 1; seq.at = info; }
   seq.low = info?.low ? seq.study : 0;
   const afoot = out > 0.9;
-  if ((!afoot || (seq.wasLow && seq.study === 0)) && !look.drag) { look.yaw = 0; look.pitch = 0; look.zoom = 1; } else if (q > BEAT.back[0] && !look.drag) { const k = Math.exp(-dt * 3); look.yaw *= k; look.pitch *= k; look.zoom = 1 + (look.zoom - 1) * k; }
-  seq.wasLow = seq.study > 0;
+  if ((!afoot || (seq.wasLow && seq.study === 0) || (seq.wasRead && seq.read === 0)) && !look.drag) { look.yaw = 0; look.pitch = 0; look.zoom = 1; } else if (q > BEAT.back[0] && !look.drag) { const k = Math.exp(-dt * 3); look.yaw *= k; look.pitch *= k; look.zoom = 1 + (look.zoom - 1) * k; }
+  seq.wasLow = seq.study > 0; seq.wasRead = seq.read > 0;
   show('inspect', afoot && q < BEAT.back[0] + 0.04, on => document.body.classList.toggle('inspect', on));
   if (panel.open && (panel.open !== st || q > BEAT.back[0] + 0.04 || q < BEAT.sign[0])) closePanel();
 }
@@ -627,20 +649,85 @@ function trackFocus(dt) {
   }
   if (seq.focusSet) seq.focusAt.lerp(seq.focusGoal, 1 - Math.exp(-dt * 3));
 }
-// ---- the full write-up, on request: clicking the sign opens that project's card as a panel (it never opens itself)
-const panel = { open: null };
-function closePanel() { if (!panel.open) return; panel.open.el.querySelector('.dest')?.classList.remove('open'); panel.open = null; document.body.classList.remove('reading'); }
+// ---- the full write-up, on request: clicking the sign (or the Read key, or Enter) opens that project's card as a
+// panel; it never opens itself. Open, it is a dialog beside the road: it takes the focus, Escape shuts it, and the
+// focus goes back to where it was.
+const panel = { open: null, back: null };
+const sayEl = $('#say'); let saidAt = 0;
+/** Say something to a screen reader (politely). `quiet` ms: not if something was said that recently. */
+function announce(text, quiet = 0) { const now = performance.now(); if (!sayEl || !text || now - saidAt < quiet) return; saidAt = now; sayEl.textContent = ''; setTimeout(() => { sayEl.textContent = text; }, 40); }
+function closePanel() {
+  if (!panel.open) return;
+  const card = panel.open.el.querySelector('.dest'), had = card?.contains(document.activeElement);
+  if (card) { card.classList.remove('open'); for (const a of ['role', 'aria-labelledby', 'aria-modal', 'tabindex']) card.removeAttribute(a); }
+  panel.open = null; document.body.classList.remove('reading'); syncSeek();
+  if (had) { dash.map?.classList.remove('hide'); delete shownAs.maphide; (panel.back?.isConnected && panel.back.offsetParent ? panel.back : seek.read)?.focus?.({ preventScroll: true }); }   // (the map and its keys were hidden under the panel: they are back before the focus is)
+  panel.back = null;
+}
 function openPanel(st) {
   if (panel.open === st) return closePanel(); closePanel();
   const card = st.el.querySelector('.dest'); if (!card) return;
-  if (!card.querySelector('.shut')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'shut'; b.setAttribute('aria-label', 'Close'); b.textContent = '×'; b.addEventListener('click', closePanel); card.prepend(b); }
-  card.classList.add('open'); card.scrollTop = 0; panel.open = st; document.body.classList.add('reading');
+  if (!card.querySelector('.shut')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'shut'; b.setAttribute('aria-label', T['panel.close.aria']); b.textContent = '×'; b.addEventListener('click', closePanel); card.prepend(b); }
+  const h = card.querySelector('h2'); if (h && !h.id) h.id = 'h-' + st.id;
+  card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'false'); if (h) card.setAttribute('aria-labelledby', h.id); card.tabIndex = -1;
+  panel.back = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  card.classList.add('open'); card.scrollTop = 0; panel.open = st; document.body.classList.add('reading'); syncSeek();
+  card.focus({ preventScroll: true }); announce(say('say.open', { title: h?.textContent.trim() || st.label }));
 }
-addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.lb.open')) { if (!seek.list?.hidden) closeList(true); else closePanel(); } });
+
+// ---- the stops by key, by button and by name. Beside the map: back a stop, the list of all of them, on a stop, and
+// Read, which opens the write-up of the stop he is at. The same four are on the keyboard (←, →, Enter), so nothing on
+// the road needs a mouse or a scroll wheel.
+const seek = { prev: $('#prevBtn'), next: $('#nextBtn'), stops: $('#stopsBtn'), read: $('#readBtn'), list: $('#stoplist'), lab: $('#nextLab') };
+/** Where he is among the stops: the last one reached (0: the start), and whether he has left it for the road. */
+function place() {
+  const s = mode === 'free' ? drive.s : timeline(vs.target, {}).s; let at = 0;
+  for (const st of stops) if (st.i && s >= st.s - PARK - 1.5) at = st.i;
+  return { at, between: s > (at ? stops[at].s - PARK : stops[0].s) + 1.5 };
+}
+function stepStop(d) {
+  const { at, between } = place(), st = stops[clamp(d > 0 ? at + 1 : between ? at : at - 1, 0, stops.length - 1)];
+  goStop(st); if (!st.i) announce(document.title);
+}
+function readHere() {
+  if (panel.open) return closePanel();
+  const { at, between } = place(), st = stops[clamp(at === 0 || between ? at + 1 : at, 1, stops.length - 1)];
+  if (mode === 'tour') { const t = timeline(vs.target, {}); if (t.st !== st || t.q < st.beat.sign[1] - 0.01 || t.q > st.beat.back[0]) goStop(st); }
+  openPanel(st);
+}
+function syncSeek() {
+  if (seek.read) { seek.read.setAttribute('aria-expanded', String(!!panel.open)); const t = seek.read.querySelector('span'); if (t) t.textContent = panel.open ? T['nav.read.close'] : T['nav.read.key']; }
+}
+function closeList(refocus) { if (!seek.list || seek.list.hidden) return; seek.list.hidden = true; seek.stops?.setAttribute('aria-expanded', 'false'); if (refocus) seek.stops?.focus({ preventScroll: true }); }
+function openList() {
+  if (!seek.list) return;
+  const { at } = place(), items = $$('button', seek.list);
+  items.forEach((b, i) => { if (i + 1 === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  seek.list.hidden = false; seek.stops?.setAttribute('aria-expanded', 'true'); (items[Math.max(0, at - 1)] || items[0])?.focus({ preventScroll: true }); announce(say('say.list'));
+}
+if (seek.list) {
+  const ol = $('ol', seek.list);
+  for (const st of stops.slice(1)) {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.i = st.i;
+    const n = document.createElement('b'), l = document.createElement('span'), u = document.createElement('small'); n.textContent = st.n; l.textContent = st.label; u.textContent = st.sub; b.append(n, l, u);
+    if (T['nav.stop.item']) b.setAttribute('aria-label', say('nav.stop.item', { n: st.i, label: st.label, sub: st.sub }));
+    b.addEventListener('click', () => { closeList(true); goStop(st); });
+    li.append(b); ol.append(li);
+  }
+  seek.list.addEventListener('keydown', e => {
+    const items = $$('button', seek.list), i = items.indexOf(document.activeElement), to = { ArrowDown: i + 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (to == null) return; e.preventDefault(); e.stopPropagation(); items[clamp(to, 0, items.length - 1)]?.focus({ preventScroll: true });
+  });
+  seek.stops?.addEventListener('click', () => { if (seek.list.hidden) openList(); else closeList(true); });
+  addEventListener('pointerdown', e => { if (!seek.list.hidden && !e.target.closest?.('#stoplist, #stopsBtn')) closeList(false); });
+  seek.list.addEventListener('focusout', e => { if (!seek.list.hidden && e.relatedTarget && !e.relatedTarget.closest?.('#stoplist, #stopsBtn')) closeList(false); });
+}
+seek.prev?.addEventListener('click', () => stepStop(-1)); seek.next?.addEventListener('click', () => stepStop(1)); seek.read?.addEventListener('click', readHere);
 // dragging looks around from where he stands; a pinch (or ctrl + wheel) moves the camera in and out; a click on the
 // sign opens the write-up. Scrolling stays scrolling.
 {
-  const ui = '.dest, .top, #dash, #map, #lightbox, a, button, summary, video, input, textarea, select, label';
+  const ui = '.dest, .top, #dash, #map, #stoplist, #lightbox, a, button, summary, video, input, textarea, select, label';
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const signUnder = e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hit = ray.intersectObject(scene.getObjectByName('exhibits'), true).find(h => h.object.visible); return hit && hit.object.name === 'placard' && hit.distance < 14 ? hit.object.userData.stop : null; };
   addEventListener('pointerdown', e => { if (e.button || e.target.closest?.(ui)) return; look.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, can: document.body.classList.contains('inspect') }; look.moved = 0; if (look.drag.can) document.body.classList.add('looking'); });
@@ -698,7 +785,7 @@ function updateSound(dt) {
 
 // ------------------------------------------------------------------ the dashboard
 const dash = { spd: $('#spd'), needle: $('#needle'), mph: $('#mph'), gear: $('#gear'), rpm: $('#rpm'), next: $('#nextStop'), dist: $('#nextDist'), trip: $('#trip'), alt: $('#alt'), el: $('#dash'), shown: -1, brake: $('#brakeLamp'), map: $('#map'), togo: $('#togo'), stopn: $('#stopN') };
-const minimap = $('#mapCanvas') ? createMinimap($('#mapCanvas'), route, stops) : null;
+const minimap = $('#mapCanvas') ? createMinimap($('#mapCanvas'), route, stops) : null, lab0 = $('#nextLab')?.textContent || '';
 // (only what changed is written: every write to the page costs a style pass, and most frames nothing changes)
 const shownAs = {}, show = (key, v, apply) => { if (shownAs[key] !== v) { shownAs[key] = v; apply(v); } };
 function updateDash() {
@@ -711,15 +798,22 @@ function updateDash() {
   show('rpm', Math.round(151 * (1 - rpm) * 2) / 2, o => { if (dash.rpm) dash.rpm.style.strokeDashoffset = String(o); });
   show('brake', drive.brake > 0.5, on => dash.brake?.classList.toggle('on', on));
   const nxt = stops.find(st => st.s - PARK > drive.s + 1.5);
-  show('next', nxt ? `${nxt.n} ${nxt.label}` : 'You’ve arrived', t => { if (dash.next) dash.next.textContent = t; });
+  // parked at a stop the display names that stop (it used to name the next one, 490 ft off, while he stood at this one)
+  const [ns, nd] = nearestStop(drive.s), here = ns.i && nd < 2 && v < 0.6 ? ns : null;
+  show('here', here ? here.i : 0, i => {
+    if (seek.lab) seek.lab.textContent = (i && T['map.here']) || lab0;
+    seek.read?.classList.toggle('on', !!i);
+    if (i) announce(say('say.arrive', { n: i, total: stops.length - 1, label: here.label, sub: here.sub })); else if (nxt && v > 0.6 && intro.k >= 1) announce(say('say.road', { n: nxt.i, label: nxt.label }), 1500);
+  });
+  show('next', here ? `${here.n} ${here.label}` : nxt ? `${nxt.n} ${nxt.label}` : T['dash.arrived'], t => { if (dash.next) dash.next.textContent = t; });
   const m = nxt ? nxt.s - PARK - drive.s : 0, ft = m * 3.28084;
-  show('dist', nxt ? (ft > 950 ? (m / 1609.34).toFixed(2) + ' mi' : Math.round(ft / 10) * 10 + ' ft') : '', t => { if (dash.dist) dash.dist.textContent = t; });
+  show('dist', here ? T['map.parked'] || '' : nxt ? (ft > 950 ? (m / 1609.34).toFixed(2) + ' mi' : Math.round(ft / 10) * 10 + ' ft') : '', t => { if (dash.dist) dash.dist.textContent = t; });
   show('trip', (drive.trip / 1609.34).toFixed(2) + ' mi', t => { if (dash.trip) dash.trip.textContent = t; });
   show('alt', Math.round((route.at(drive.s, Q).p.y + 235) * 3.28084), n => { if (dash.alt) dash.alt.textContent = n.toLocaleString() + ' ft'; });
   // the map: hidden while the opening plays and while a write-up is open over its corner
   const end = stops.at(-1).s - PARK, left = Math.max(0, end - drive.s);
   show('togo', (left / 1609.34).toFixed(2) + ' mi', t => { if (dash.togo) dash.togo.textContent = t; });
-  show('stopn', (nxt ? nxt.i - 1 : stops.length - 1) + ' / ' + (stops.length - 1), t => { if (dash.stopn) dash.stopn.textContent = t; });
+  show('stopn', (here ? here.i : nxt ? nxt.i - 1 : stops.length - 1) + ' / ' + (stops.length - 1), t => { if (dash.stopn) dash.stopn.textContent = t; });
   if (dash.map) {
     const covered = intro.k < 0.6 || !!panel.open;
     show('maphide', covered, on => dash.map.classList.toggle('hide', on));
@@ -759,12 +853,12 @@ function frame(dtFixed) {
     tl.u = vs.pos; tl.set = true; const ft = tl.u * FILM; tl.dFilm = tl.snapped ? 0 : Math.abs(ft - tl.film); tl.film = ft;
     // the name and the buttons ride up out of the way as the film starts; the credits come up when it ends
     show('heroY', Math.round(Math.min(tl.u, innerHeight * 0.6)), y => { const k = y / (innerHeight * 0.2); hero.style.transform = `translate3d(0,${-y * 0.5}px,0)`; hero.style.opacity = k >= 1 ? '' : String(1 - k * k); hero.style.visibility = k >= 1 ? 'hidden' : ''; });
-    show('atend', tl.u > vs.max - 60, on => document.body.classList.toggle('atend', on));
+    show('atend', tl.u > vs.max - 60, on => { document.body.classList.toggle('atend', on); if (on) announce(say('say.end'), 2500); });
     intro.k = clamp(tl.u / introY, 0, 1);
     // parked at a stop with the scroll at rest: say that scrolling carries on (1: he is still in the car, 2: he is out)
     if (more) { let at = null; for (const x of stops) if (x.i && vs.pos >= x.y0 - 1 && vs.pos < x.y1 - 6) { at = x; break; }
       const inCar = at && vs.pos < at.y0 + 30, rest = performance.now() - vs.touched, idle = at && !panel.open && !vs.auto && Math.abs(vs.vel) < 4 && tl.u < vs.max - 60 && rest > (inCar ? 900 : 3200);
-      show('more', idle ? (inCar ? 1 : 2) : 0, v => { more.classList.toggle('on', !!v); if (v) more.lastChild.textContent = (coarse ? 'Keep swiping up' : 'Keep scrolling') + (v === 1 ? ' to get out' : ' to carry on'); }); }
+      show('more', idle ? (inCar ? 1 : 2) : 0, v => { more.classList.toggle('on', !!v); if (v) more.lastChild.textContent = (coarse ? T['more.swipe'] : T['more.scroll']) + (v === 1 ? T['more.out'] : T['more.on']); }); }
     film = timeline(tl.u);
     stepCar(dt, film.s);
   }
@@ -784,7 +878,7 @@ function frame(dtFixed) {
   seen.pos.copy(camera.position); seen.quat.copy(camera.quaternion); seen.fov = camera.fov; seen.off = o && o.enabled ? o.offsetX : 0;
   const now = performance.now();
   if (moved || now - seen.drawn > 62) { seen.drawn = now; composer.render(dt); }
-  if (++frames === 2) { performance.mark('first-frame'); document.body.classList.add('ready'); $('#loader')?.classList.add('done'); setTimeout(() => $('#loader')?.remove(), 1200); idle(pump); }
+  if (++frames === 2) { performance.mark('first-frame'); document.body.classList.add('ready'); $('#loader')?.classList.add('done'); setTimeout(() => $('#loader')?.remove(), 1200); idle(pump); setTimeout(() => world.sharpen?.(), 1500); }
 }
 // If frames come late for a while (measured between frames, so a slow GPU counts, not just slow script), give up
 // resolution first, then bloom, then the rest of the resolution, then shadow detail. If a step buys nothing, the
@@ -821,8 +915,9 @@ function activity() { const run = !document.hidden && mode !== 'page' && !docume
 document.addEventListener('visibilitychange', activity);
 await precompile(scene); performance.mark('compiled');
 canvas.addEventListener('webglcontextrestored', () => { world.env.then?.(() => {}); activity(); });
-document.body.classList.add('can3d'); if (query.get('mode') === 'free' || query.get('mode') === 'page') setMode(query.get('mode'));
+document.body.classList.add('can3d'); if (query.get('mode') === 'free' || query.get('mode') === 'page') setMode(query.get('mode')); else if (document.body.classList.contains('no3d')) setMode('page');   // (or the page was asked for while the road was loading)
+syncSeek();
 dispatchEvent(new Event('drive:ready'));
 activity();
 // dev hook: step the loop by hand (headless browsers barely tick requestAnimationFrame)
-window.__drive = { scene, camera, renderer, drive, route, stops, car, world, exhibits, camState, intro, OPEN, seq, look, panel, openPanel, freeDrive: free, man, keys, freeAct, setMode, get mode() { return mode; }, get person() { return person; }, get sound() { return sound; }, composer, bloom, lens, built: () => exhibits.buildAll(), advance(sec, step = 1 / 30) { for (let t = 0; t < sec; t += step) frame(step); }, vs, cutTo, push, LEG, goto(i, settle = 0.2, q = 0.37) { const st = stops[i]; cutTo(i ? st.y0 + st.beat.halt * q : 0); for (let t = 0; t < settle * 30; t++) frame(1 / 30); }, run(px, rate = 600, step = 1 / 30) { for (let left = Math.abs(px); left > 0; left -= rate * step) { push(Math.sign(px) * Math.min(left, rate * step)); frame(step); } } };
+window.__drive = { scene, camera, renderer, drive, route, stops, car, world, exhibits, camState, intro, OPEN, seq, look, panel, openPanel, closePanel, stepStop, readHere, place, freeDrive: free, man, keys, freeAct, setMode, get mode() { return mode; }, get person() { return person; }, get sound() { return sound; }, composer, bloom, lens, built: () => exhibits.buildAll(), advance(sec, step = 1 / 30) { for (let t = 0; t < sec; t += step) frame(step); }, vs, cutTo, push, LEG, goto(i, settle = 0.2, q = 0.37) { const st = stops[i]; cutTo(i ? st.y0 + st.beat.halt * q : 0); for (let t = 0; t < settle * 30; t++) frame(1 / 30); }, run(px, rate = 600, step = 1 / 30) { for (let left = Math.abs(px); left > 0; left -= rate * step) { push(Math.sign(px) * Math.min(left, rate * step)); frame(step); } } };

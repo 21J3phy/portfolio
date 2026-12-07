@@ -4,6 +4,8 @@
 // Back at z = 0, centred, facing +Z. userData.draw(time) redraws the screen; call it while it's in view.
 import * as THREE from 'three';
 import { Builder, box } from './kit.js';
+import { T } from '../drive/copy.js';
+const L = T['neuron.wall'];   // every word on the screen
 
 export const SIZE = Object.freeze([1.7, 0.956]);
 const W = 1600, H = 900, LAYERS = [3, 30], WIDTH = 9216;   // Qwen3.5-4B's MLP width
@@ -38,25 +40,25 @@ export default async function createNeuronWall() {
     const bg = s.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0d0f13'); bg.addColorStop(1, '#14161c');
     s.fillStyle = bg; s.fillRect(0, 0, W, H);
     s.textBaseline = 'alphabetic';
-    s.fillStyle = INK; s.font = `600 44px ${sans}`; s.fillText('Lazy Genius', GX, 78);
-    s.fillStyle = DIM; s.font = `400 26px ${sans}`; s.fillText('344 neurons in Qwen3.5-4B, nudged for the first 6 tokens of each answer', GX, 118);
+    s.fillStyle = INK; s.font = `600 44px ${sans}`; s.fillText(L.title, GX, 78);
+    s.fillStyle = DIM; s.font = `400 26px ${sans}`; s.fillText(L.sub, GX, 118);
     for (let l = LAYERS[0]; l <= LAYERS[1]; l++) {
       const y = GY + (l - LAYERS[0] + 0.5) * rowH;
       s.fillStyle = FAINT; s.fillRect(GX + 46, y - 0.5, GW - 60, 1);
-      if (l % 3 === 0) { s.fillStyle = DIM; s.font = `400 17px ${sans}`; s.textAlign = 'right'; s.fillText(String(l), GX + 34, y + 6); s.textAlign = 'left'; }
+      if (l % 3 === 0) { s.fillStyle = DIM; s.font = `400 20px ${sans}`; s.textAlign = 'right'; s.fillText(String(l), GX + 34, y + 7); s.textAlign = 'left'; }
     }
-    s.save(); s.translate(GX - 18, GY + GH / 2); s.rotate(-Math.PI / 2); s.fillStyle = DIM; s.font = `400 18px ${sans}`; s.textAlign = 'center'; s.fillText('MLP layer', 0, 0); s.restore();
-    s.fillStyle = DIM; s.font = `400 18px ${sans}`; s.fillText('neuron index →', GX + 46, GY + GH + 32);
+    s.save(); s.translate(GX - 18, GY + GH / 2); s.rotate(-Math.PI / 2); s.fillStyle = DIM; s.font = `400 21px ${sans}`; s.textAlign = 'center'; s.fillText(L.axisY, 0, 0); s.restore();
+    s.fillStyle = DIM; s.font = `400 21px ${sans}`; s.fillText(L.axisX, GX + 46, GY + GH + 32);
     // legend
     const ly = GY + GH + 26;
-    s.fillStyle = ORANGE; s.beginPath(); s.arc(GX + 430, ly, 7, 0, 7); s.fill(); s.fillStyle = DIM; s.fillText('pushed up', GX + 446, ly + 6);
-    s.fillStyle = BLUE; s.beginPath(); s.arc(GX + 580, ly, 7, 0, 7); s.fill(); s.fillStyle = DIM; s.fillText('pushed down', GX + 596, ly + 6);
-    s.strokeStyle = INK; s.lineWidth = 2; s.beginPath(); s.arc(GX + 752, ly, 9, 0, 7); s.stroke(); s.fillStyle = DIM; s.fillText('8 core neurons', GX + 770, ly + 6);
+    s.fillStyle = ORANGE; s.beginPath(); s.arc(GX + 430, ly, 7, 0, 7); s.fill(); s.fillStyle = DIM; s.fillText(L.up, GX + 446, ly + 6);
+    s.fillStyle = BLUE; s.beginPath(); s.arc(GX + 580, ly, 7, 0, 7); s.fill(); s.fillStyle = DIM; s.fillText(L.down, GX + 596, ly + 6);
+    s.strokeStyle = INK; s.lineWidth = 2; s.beginPath(); s.arc(GX + 752, ly, 9, 0, 7); s.stroke(); s.fillStyle = DIM; s.fillText(L.core, GX + 770, ly + 6);
     for (const n of rest) { const [x, y] = pos(n); s.fillStyle = n[2] > 0 ? 'rgba(255,122,47,.34)' : 'rgba(90,184,255,.34)'; s.beginPath(); s.arc(x, y, 2.4 + 3.2 * Math.abs(n[2]) / maxSmall, 0, 7); s.fill(); }
     for (const n of core) { const [x, y] = pos(n); s.fillStyle = n[2] > 0 ? 'rgba(255,122,47,.5)' : 'rgba(90,184,255,.5)'; s.beginPath(); s.arc(x, y, 9, 0, 7); s.fill(); s.strokeStyle = 'rgba(242,239,232,.6)'; s.lineWidth = 2; s.beginPath(); s.arc(x, y, 14, 0, 7); s.stroke(); }
     // right column frame
     s.fillStyle = 'rgba(242,239,232,.06)'; s.fillRect(1030, 150, 500, 640);
-    s.fillStyle = DIM; s.font = `400 20px ${sans}`; s.fillText('Sealed test 1 · 96 questions × 4 seeds · blind-graded', 1030, 826);
+    s.fillStyle = DIM; s.font = `400 22px ${sans}`; s.fillText(L.test, 1030, 826);
   }
 
   // one loop: 6 steered tokens, then the rest of the answer with the edit off; the normal answer runs alongside
@@ -80,7 +82,7 @@ export default async function createNeuronWall() {
     }
     // token strip
     g.textBaseline = 'alphabetic'; g.font = `500 22px ${sans}`;
-    g.fillStyle = on ? ORANGE : DIM; g.fillText(on ? `Edit on · token ${Math.min(6, tok + 1)} of 6` : 'Edit off · the model finishes on its own', 1056, 196);
+    g.fillStyle = on ? ORANGE : DIM; g.fillText(on ? L.on.replace('{k}', Math.min(6, tok + 1)) : L.off, 1056, 196);
     for (let i = 0; i < 6; i++) { g.fillStyle = i < Math.min(tok + (on ? 1 : 0), 6) ? ORANGE : FAINT; g.fillRect(1056 + i * 34, 214, 26, 8); }
     for (let i = 6; i < 13; i++) { g.fillStyle = !on && i < tok ? 'rgba(242,239,232,.7)' : FAINT; g.fillRect(1056 + i * 34, 214, 26, 8); }
     // two answers growing: the normal one keeps going, the steered one stops early
@@ -92,14 +94,14 @@ export default async function createNeuronWall() {
       g.fillStyle = col; g.fillRect(1056, y + 16, wpx, 30);
       g.fillStyle = INK; g.font = `600 52px ${sans}`; g.fillText(String(n), 1056, y + 112);
       const nw = g.measureText(String(n)).width;
-      g.fillStyle = DIM; g.font = `400 22px ${sans}`; g.fillText('words', 1056 + nw + 12, y + 112);
+      g.fillStyle = DIM; g.font = `400 22px ${sans}`; g.fillText(L.words, 1056 + nw + 12, y + 112);
     };
-    bar(300, 'Normal answer', NORMAL, 'rgba(242,239,232,.6)');
-    bar(470, 'With the edit', STEERED, ORANGE);
+    bar(300, L.normal, NORMAL, 'rgba(242,239,232,.6)');
+    bar(470, L.edited, STEERED, ORANGE);
     const done = grow >= 1;
-    g.fillStyle = done ? INK : DIM; g.font = `600 64px ${sans}`; g.fillText(done ? '37% shorter' : '', 1056, 700);
+    g.fillStyle = done ? INK : DIM; g.font = `600 64px ${sans}`; g.fillText(done ? L.result : '', 1056, 700);
     g.fillStyle = DIM; g.font = `400 22px ${sans}`;
-    if (done) { g.fillText('Core accuracy 86.2% → 87.2%. Not a clean pass:', 1056, 742); g.fillText('each sealed test missed one pre-registered check.', 1056, 772); }
+    if (done) { g.fillText(L.caveat1, 1056, 742); g.fillText(L.caveat2, 1056, 772); }
     tex.needsUpdate = true;
   }
   draw(LOOP - 0.5);
