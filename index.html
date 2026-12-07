@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Nirav Surabhi — Robotics &amp; Machine Learning</title>
-<meta name="description" content="Scroll to drive through Nirav Surabhi's work: a robot that sets up conference rooms in Purdue's MARS Lab, a robot arm that turns words into 3D targets, a jumping lunar rover for NASA RASC-AL, neuron-steering experiments on a small language model, four seasons of FTC robotics and a first-author IEEE paper. Purdue engineering, class of 2030." />
+<meta name="description" content="Nirav Surabhi, Purdue mechanical engineering (class of 2030): MARS Lab robotics, 3D arm targeting, lunar rover, ML, and a first-author IEEE paper." />
 <link rel="canonical" href="https://niravsurabhi.com/" />
 <meta name="theme-color" content="#e9e5dd" />
 <meta name="color-scheme" content="light" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Nirav Surabhi — Robotics &amp; Machine Learning" />
-<meta property="og:description" content="Scroll to drive a mountain road through my work: a robot that sets up rooms, an arm that learns where to reach, a jumping lunar rover, and neurons you can steer." />
+<meta property="og:description" content="Purdue mechanical engineering student (robotics and ML): a room-setting robot, language-guided arm, jumping lunar rover, and neuron steering." />
 <meta property="og:url" content="https://niravsurabhi.com/" />
 <meta property="og:image" content="https://niravsurabhi.com/og.jpg" />
 <meta property="og:image:width" content="1200" />
@@ -28,55 +28,43 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
-<link rel="modulepreload" href="vendor/three/three.module.js" />
-<link rel="modulepreload" href="vendor/three/three.core.js" />
-<link rel="modulepreload" href="drive/main.js" />
-<link rel="modulepreload" href="drive/world.js" />
-<link rel="modulepreload" href="drive/route.js" />
-<link rel="modulepreload" href="drive/car.js" />
-<link rel="modulepreload" href="drive/exhibits.js" />
-<link rel="modulepreload" href="drive/person.js" />
-<link rel="modulepreload" href="drive/minimap.js" />
-<link rel="modulepreload" href="models/kit.js" />
-<link rel="modulepreload" href="vendor/three/addons/loaders/GLTFLoader.js" />
-<link rel="modulepreload" href="vendor/three/addons/loaders/HDRLoader.js" />
-<link rel="modulepreload" href="vendor/meshopt/meshopt_decoder.module.js" />
-<link rel="modulepreload" href="vendor/three/addons/utils/BufferGeometryUtils.js" />
-<link rel="modulepreload" href="vendor/three/addons/utils/SkeletonUtils.js" />
-<link rel="modulepreload" href="vendor/three/addons/postprocessing/EffectComposer.js" />
-<link rel="modulepreload" href="vendor/three/addons/postprocessing/RenderPass.js" />
-<link rel="modulepreload" href="vendor/three/addons/postprocessing/UnrealBloomPass.js" />
-<link rel="modulepreload" href="vendor/three/addons/postprocessing/ShaderPass.js" />
-<link rel="modulepreload" href="vendor/three/addons/postprocessing/Pass.js" />
-<link rel="modulepreload" href="vendor/three/addons/postprocessing/MaskPass.js" />
-<link rel="modulepreload" href="vendor/three/addons/shaders/CopyShader.js" />
-<link rel="modulepreload" href="vendor/three/addons/shaders/LuminosityHighPassShader.js" />
-<link rel="modulepreload" href="vendor/three/addons/geometries/RoundedBoxGeometry.js" />
-<!-- everything the first frame needs starts downloading now, in parallel, instead of when the scripts get round to asking -->
+<link rel="preload" as="image" href="img/stops/hero.webp" media="(min-aspect-ratio: 9/10)" fetchpriority="high" />
+<link rel="preload" as="image" href="img/stops/hero-tall.webp" media="(max-aspect-ratio: 9/10)" fetchpriority="high" />
+<!-- Which way the page opens is decided here, before anything is fetched: as the road (the 3D code and every file the
+     first frame needs start downloading now, in parallel), or as the plain page (none of that is fetched at all).
+     Someone whose device asks for reduced motion gets the page unless they ask for the road. -->
 <script>
 (function () {
-  if (/[?&]page\b/.test(location.search)) return;
-  var q = /[?&]tier=(\w+)/.exec(location.search);
-  var tier = window.__tier = q ? q[1] : (matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4 ? 'low' : 'high');
-  var files = ['civic.glb', 'sky_env.hdr', tier === 'high' ? 'sky_8k.webp' : 'sky_4k.webp', 'asphalt_02_diff.webp', 'asphalt_02_nor.webp', 'asphalt_02_arm.webp', 'cliff_side_diff.webp', 'cliff_side_nor.webp', 'cliff_side_arm.webp', 'aerial_rocks_02_diff.webp', 'aerial_rocks_02_nor.webp', 'aerial_rocks_02_arm.webp'];
-  for (var i = 0; i < files.length; i++) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'drive/assets/' + files[i]; document.head.appendChild(l); }
+  var q = location.search, asked = /[?&]mode=(tour|free)\b/.test(q), calm = false;
+  try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (/[?&](page\b|mode=page\b)/.test(q) || (calm && !asked)) { window.__page = calm && !asked ? 'calm' : 'asked'; return; }
+  var t = /[?&]tier=(\w+)/.exec(q);
+  window.__tier = t ? t[1] : (matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4 ? 'low' : 'high');
+  function link(rel, href, as) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (as) { l.as = as; l.crossOrigin = 'anonymous'; } document.head.appendChild(l); }
+  var mods = ['vendor/three/three.module.js', 'vendor/three/three.core.js', 'drive/main.js', 'drive/world.js', 'drive/route.js', 'drive/car.js', 'drive/exhibits.js', 'drive/person.js', 'drive/minimap.js', 'models/kit.js', 'vendor/three/addons/loaders/GLTFLoader.js', 'vendor/three/addons/loaders/HDRLoader.js', 'vendor/meshopt/meshopt_decoder.module.js', 'vendor/three/addons/utils/BufferGeometryUtils.js', 'vendor/three/addons/utils/SkeletonUtils.js', 'vendor/three/addons/postprocessing/EffectComposer.js', 'vendor/three/addons/postprocessing/RenderPass.js', 'vendor/three/addons/postprocessing/UnrealBloomPass.js', 'vendor/three/addons/postprocessing/ShaderPass.js', 'vendor/three/addons/postprocessing/Pass.js', 'vendor/three/addons/postprocessing/MaskPass.js', 'vendor/three/addons/shaders/CopyShader.js', 'vendor/three/addons/shaders/LuminosityHighPassShader.js', 'vendor/three/addons/geometries/RoundedBoxGeometry.js', 'drive/copy.js'];
+  for (var i = 0; i < mods.length; i++) link('modulepreload', mods[i]);
+  var files = ['civic.glb', 'sky_env.hdr', 'sky_4k.webp', 'asphalt_02_diff.webp', 'asphalt_02_nor.webp', 'asphalt_02_arm.webp', 'cliff_side_diff.webp', 'cliff_side_nor.webp', 'cliff_side_arm.webp', 'aerial_rocks_02_diff.webp', 'aerial_rocks_02_nor.webp', 'aerial_rocks_02_arm.webp'];
+  for (i = 0; i < files.length; i++) link('preload', 'drive/assets/' + files[i], 'fetch');
 })();
 </script>
-<noscript><style>.dest{display:block}.stop{padding-top:28px;height:auto}body{overflow:visible;height:auto;touch-action:auto}.foot,.tail{display:block}#loader,#dash,#map,#drive,.scrollhint,#soundBtn{display:none}.hero-in,.hero-in h1,.hero-in .lead,.hero-in .links a{color:#17191d}.stop.hero{min-height:0;padding-top:110px;padding-bottom:0}.stop.hero::before,.startbtn,.eyebrow{display:none}</style></noscript>
+<noscript><style>.dest{display:block}.stop{padding-top:28px;height:auto}body{overflow:visible;height:auto;touch-action:auto}.foot,.tail{display:block}#loader,#dash,#map,#stoplist,#drive,#modes,#morehint,#lookhint,#freehint,#pad,.scrollhint,.keyhint,.skip.only-road,#soundBtn{display:none}.hero-in,.hero-in h1,.hero-in .lead,.hero-in .links a{color:#17191d}.stop.hero{min-height:0;padding-top:110px;padding-bottom:0}.stop.hero::before,.startbtn,.eyebrow{display:none}</style></noscript>
 </head>
 <body>
+<a class="skip only-road" href="?mode=page" data-skip="page">Skip 3D drive and read plain page</a>
+<a class="skip only-page" href="#armsim">Skip to projects</a>
 <canvas id="drive" aria-hidden="true"></canvas>
+<p id="say" class="sr" role="status" aria-live="polite"></p>
 
 <header class="top">
   <a class="face brand" href="#top" aria-label="Nirav Surabhi, top of the page"><span class="lcd"><b>Nirav Surabhi</b><small>Robotics and machine learning · Purdue ’30</small></span></a>
   <span class="sp"></span>
-  <nav class="face nav" aria-label="Site"><span class="knobwrap"><button class="knob snd" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound" title="Engine, road and sea"></button><small>Vol</small></span><a class="key blog" href="/blog" title="Latest: One is infinitely greater than zero"><i class="led"></i>Blog</a><a class="key opt" href="#contact">Contact</a><a class="key cv" href="Resume.pdf" target="_blank" rel="noopener">Résumé</a></nav>
+  <nav class="face nav" aria-label="Site"><span class="knobwrap"><button class="knob snd" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound" title="Toggle driving sound"></button><small>Vol</small></span><a class="key blog" href="/blog" title="Latest: One is infinitely greater than zero"><i class="led"></i>Blog</a><a class="key opt" href="#contact">Contact</a><a class="key cv" href="Resume.pdf" target="_blank" rel="noopener">Résumé</a></nav>
 </header>
 
 <aside id="dash" aria-hidden="true">
   <div class="face tripcard"><div class="lcd"><div class="rowt"><div><small>Elevation</small><span id="alt">0 ft</span></div><div><small>Trip</small><span id="trip">0.00 mi</span></div></div></div></div>
   <div class="inst cluster">
-    <svg viewBox="0 0 200 200">
+    <svg viewBox="0 0 200 200" focusable="false">
       <defs><radialGradient id="gFace" cx="50%" cy="38%" r="66%"><stop offset="0" stop-color="#2b2e34"/><stop offset=".55" stop-color="#121317"/><stop offset="1" stop-color="#040506"/></radialGradient><radialGradient id="gHub" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#7b7f87"/><stop offset=".45" stop-color="#23252a"/><stop offset="1" stop-color="#060607"/></radialGradient><linearGradient id="gNdl" x1="0" x2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset=".5" stop-color="#ff4a1c"/><stop offset="1" stop-color="#a82405"/></linearGradient></defs>
       <circle cx="100" cy="100" r="100" fill="url(#gFace)"/>
       <circle class="lit" cx="100" cy="100" r="97.4"/>
@@ -91,81 +79,96 @@
     </svg>
   </div>
 </aside>
-<div id="modes" class="face" role="group" aria-label="How to see it">
-  <button class="key" type="button" data-mode="tour" aria-pressed="true" title="Scroll and the car takes you round"><i class="led"></i>Tour</button>
+<div id="modes" class="face" role="group" aria-label="Viewing mode">
+  <button class="key" type="button" data-mode="tour" aria-pressed="true" title="Scroll to tour each stop by car"><i class="led"></i>Tour</button>
   <button class="key" type="button" data-mode="free" aria-pressed="false" title="Drive it yourself"><i class="led"></i>Free drive</button>
-  <button class="key" type="button" data-mode="page" aria-pressed="false" title="An ordinary page, no road"><i class="led"></i>Classic</button>
+  <button class="key" type="button" data-mode="page" aria-pressed="false" title="Standard page, no 3D road"><i class="led"></i>Plain page</button>
 </div>
 <button id="outBtn" type="button" hidden>Get out <kbd>E</kbd></button>
-<p id="freehint" aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys drive · <kbd>E</kbd> gets out</p>
+<p id="freehint" aria-hidden="true"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to drive · <kbd>E</kbd> to get out</p>
 <i id="aim" aria-hidden="true"></i>
 <div id="pad" aria-hidden="true"><div><button type="button" data-key="a">◀</button><button type="button" data-key="d">▶</button></div><div><button type="button" data-key="c">Crouch</button><button type="button" data-key="s">Brake</button><button type="button" data-key="w">Go</button></div></div>
-<aside id="map" class="hide" aria-hidden="true">
-  <div class="inst" id="mapDial"><canvas id="mapCanvas" width="360" height="360"></canvas></div>
-  <div class="face mapinfo"><div class="lcd">
-    <small>Next stop</small><b id="nextStop">01 Arm sim</b><span id="nextDist"></span>
+<aside id="map" class="hide">
+  <div class="inst" id="mapDial" aria-hidden="true"><canvas id="mapCanvas" width="360" height="360"></canvas></div>
+  <div class="mapside">
+  <div class="face mapinfo" aria-hidden="true"><div class="lcd">
+    <small id="nextLab">Next stop</small><b id="nextStop">01 Robot arm sim</b><span id="nextDist"></span>
     <div class="rowt"><div><small>To go</small><span id="togo">0.00 mi</span></div><div><small>Stops</small><span id="stopN">0 / 12</span></div></div>
   </div></div>
+  <!-- the way round without scrolling: back a stop, the list of all of them, on a stop, and the write-up of the one you are at -->
+  <nav class="face seek" id="seek" aria-label="Jump to a stop">
+    <button class="key ico" id="prevBtn" type="button" aria-label="Previous stop" title="Previous stop" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button class="key" id="stopsBtn" type="button" aria-expanded="false" aria-controls="stoplist" aria-label="Jump to any of the 12 stops"><span>Stops</span></button>
+    <button class="key ico" id="nextBtn" type="button" aria-label="Next stop" title="Next stop" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+    <button class="key read" id="readBtn" type="button" aria-expanded="false" aria-keyshortcuts="Enter"><i class="led"></i><span>Read more</span></button>
+  </nav>
+  </div>
 </aside>
+<div id="stoplist" class="face" hidden><div class="lcd"><small id="stopsTitle">Jump to a stop</small><ol></ol></div></div>
 <button id="morehint" class="key" type="button" tabindex="-1" aria-hidden="true"><i class="led"></i><span>Keep scrolling</span></button>
-<p id="lookhint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag to look around<span class="opt"> · click the sign for the full story</span><span class="tap"> · tap the sign</span></p>
+<p id="lookhint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 0 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Drag to look around</span><span class="opt"> · click the sign or press Enter to read</span><span class="tap"> · tap the sign</span></p>
 
 <main id="route">
   <a id="top"></a>
   <section class="stop hero" data-stop="start" data-label="">
     <div class="hero-in">
-      <p class="eyebrow"><i></i>Portfolio<span>12 stops on one road</span></p>
+      <p class="eyebrow"><i></i><b>Looking for an engineering internship for summer 2027.</b><span>12 stops on one road</span></p>
       <h1>Nirav <span>Surabhi</span></h1>
-      <p class="lead">I build robots, test them in simulation, and train the models that tell them where to go. Mechanical engineering at Purdue, class of 2030.</p>
+      <p class="lead">I study mechanical engineering at Purdue (class of 2030). I build robots, test them in simulation, and train machine-learning models.</p>
       <div class="cta">
         <button class="startbtn only-tour" type="button" data-start aria-label="Start the drive"><span><b>Start</b><small>the drive</small></span></button>
-        <button class="startbtn only-page" type="button" data-goto="tour" aria-label="Take the drive"><span><b>Drive</b><small>take the road</small></span></button>
+        <button class="startbtn only-page" type="button" data-goto="tour" aria-label="Open the 3D tour"><span><b>3D tour</b><small>drive the road</small></span></button>
         <div class="face herokeys"><a class="key cv" href="Resume.pdf" target="_blank" rel="noopener">Résumé</a><a class="key" href="mailto:niravsurabhi@gmail.com">Email</a><a class="key" href="https://github.com/21J3phy" target="_blank" rel="noopener">GitHub</a><a class="key" href="https://www.linkedin.com/in/niravss" target="_blank" rel="noopener">LinkedIn</a></div>
       </div>
       <!-- the newest post (blog/index.html): update the date, title and link with each new post -->
-      <a class="face latest" href="/blog#zero-to-one"><span class="lcd"><small><i></i>New on the blog · Dec 3</small><b>One is infinitely greater than zero</b></span><span class="go" aria-hidden="true">Read</span></a>
+      <div class="herorow">
+        <a class="face latest" href="/blog#zero-to-one"><span class="lcd"><small><i></i>New on the blog · Dec 3</small><b>One is infinitely greater than zero</b></span><span class="go" aria-hidden="true">Read</span></a>
+        <nav class="face ring" aria-label="Purdue Hackers webring navigation"><a class="key ico" href="https://ring.purduehackers.com/previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span class="sr">Previous</span></a><a class="key" href="https://ring.purduehackers.com/">Purdue Hackers webring</a><a class="key ico" href="https://ring.purduehackers.com/next"><span class="sr">Next</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a></nav>
+      </div>
       <p class="scrollhint"><i></i>Or just scroll. The car drives itself between stops.</p>
-      <p class="only-page pagehint">The same work, as a road you drive along.</p>
+      <p class="keyhint only-road">Use → and ← to jump between stops, and Enter to open a write-up.</p>
+      <p class="only-page pagehint">See the same work on an interactive 3D road.</p>
+      <p class="calmnote" hidden>Showing the plain page because reduced motion is on. Select Tour or Free drive anytime to open the 3D road.</p>
     </div>
   </section>
 
-  <section class="stop" id="armsim" data-stop="armsim" data-label="Arm sim" data-sub="Words to 3D targets">
-    <figure class="still"><img src="img/stops/armsim.webp" alt="Arm sim, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 01 on the drive</figcaption></figure>
+  <section class="stop" id="armsim" data-stop="armsim" data-label="Robot arm sim" data-sub="Words to 3D targets">
+    <figure class="still"><img src="img/stops/armsim.webp" alt="Robot arm on a bench beside its roadside sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 01 on the drive</figcaption></figure>
     <article class="dest sec" id="p-armsim">
       <p class="k"><b>01</b> · Robotics · Machine learning</p>
-      <h2>Language-guided 3D targeting</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>Let someone tell a robot arm what to reach for in plain words, and learn which kind of training gets it there.</dd></div><div><dt>What I did</dt><dd>I built the simulation around a real low-cost arm and trained a vision-language model to find the spot from the arm’s own cameras.</dd></div><div><dt>Result</dt><dd>In simulation it lands within 2 cm 93.7% of the time, and more ordinary training beat reinforcement learning by about 21 points.</dd></div></dl>
+      <h2>Language-guided 3D robot arm</h2>
+      <dl class="brief"><div><dt>Goal</dt><dd>Let a person tell a robot arm what to reach for in plain words, and find which training method works best.</dd></div><div><dt>What I did</dt><dd>I simulated a real low-cost robot arm and trained a vision-language AI model to locate targets from its own cameras.</dd></div><div><dt>Result</dt><dd>In simulation it reaches within 2 cm 93.7% of the time, and standard training beat reinforcement learning by about 21 points.</dd></div></dl>
       <button class="shot blk" type="button" data-lb="img/armsim-scene.webp" data-cap="What the arm sees: the left image of the head stereo pair, from a validation scene"><img src="img/armsim-scene.webp" alt="Simulated head-camera view of the SO-101 arm over colored blocks" loading="lazy" width="640" height="480" /></button>
       <div class="stats blk">
         <div><b>93.7%</b><span>within 2 cm, fine-tuned model (best seed)</span></div>
         <div><b>94.0%</b><span>within 2 cm, color + stereo (dev set)</span></div>
-        <div><b>+37.2 <small>pts</small></b><span>proper fine-tuning vs one epoch (97.5% CI +33.8 to +40.6)</span></div>
+        <div><b>+37.2 <small>pts</small></b><span>fine-tuned vs 1 epoch, 97.5% CI +33.8 to +40.6</span></div>
         <div><b>2B</b><span>parameters, trained on free Kaggle T4s</span></div>
       </div>
       <details class="more"><summary>The full story</summary>
       <div class="blk">
-        <p>The arm sees the table the way current robots do: a <b>stereo head camera</b>, a <b>wrist camera</b> and its own joint angles. I derived the camera intrinsics and frame transforms and checked them against rendered depth. Then I compared two ways to get from words to a 3D point: a classical pipeline (color detection, stereo depth, inverse kinematics) and a 2B-parameter vision-language model (<b>Qwen2-VL, QLoRA</b>) fine-tuned to point at the target in the image, which stereo depth then lifts to 3D. Asked for x, y, z directly, the same model managed only 16%.</p>
-        <p>Given extra GPU time, is reinforcement learning (GRPO) a better use of it than more supervised fine-tuning? I froze the test sets and wrote the claims down before training, so no result could be tuned after the fact. <b>More fine-tuning won.</b> From an undertrained start it beat GRPO by about 21 points, and training the model properly first took it from 55.5% to 93.7% and 91.7% of targets within 2 cm (two seeds). Whether RL adds anything after that is not established: every RL run I continued from the well-trained model ended up keeping the unchanged starting point.</p>
+        <p>The arm senses the table through a <b>stereo head camera</b>, a <b>wrist camera</b>, and its joint angles. I derived the camera geometry and coordinate transforms, verifying them against rendered depth. I then compared two paths from words to a 3D point: a classical pipeline (color detection, stereo depth, and inverse kinematics to compute joint angles) and a 2B-parameter vision-language model (<b>Qwen2-VL, QLoRA</b>, a memory-efficient fine-tuning method) trained to point at the target in the image so stereo depth can lift it to 3D. Asked for x, y, z coordinates directly, the same model reached only 16%.</p>
+        <p>I tested whether extra GPU time is better spent on reinforcement learning (GRPO) or more supervised fine-tuning. To prevent post-hoc tuning, I froze the test sets and wrote down my claims before training. <b>More fine-tuning won.</b> From an undertrained start, it beat GRPO by about 21 points. Training properly first raised accuracy from 55.5% to 93.7% and 91.7% within 2 cm across two random seeds. Whether reinforcement learning helps after that remains unestablished: every run started from the well-trained model ended up keeping the unchanged starting point.</p>
       </div>
-      <p class="cap">In-distribution scenes, error under 20 mm, in simulation. The model’s numbers are on a frozen confirmation set, scored once; the color + stereo baseline is on the development set, so the two aren’t a head-to-head. Learned models were scored on the point they output, without moving the arm.</p>
+      <p class="cap">Measured in simulation on familiar scene types, with error under 20 mm. The model numbers come from a frozen confirmation set scored once, while the color + stereo baseline ran on the development set, so they are not a direct head-to-head. Learned models were scored on their output point without moving the arm.</p>
       <p class="honest blk"><b>Still sealed.</b> The final test is blind: 430 encrypted prediction files, scored on free Kaggle GPUs under rules written down in advance. I haven’t opened the results yet.</p>
-      <p class="tags blk"><b>Built with</b> MuJoCo, Python, OpenCV stereo, inverse kinematics, Qwen2-VL, QLoRA, GRPO. The arm in the room solves the real SO-101 inverse kinematics for each target.</p>
+      <p class="tags blk"><b>Built with</b> MuJoCo, Python, OpenCV stereo, inverse kinematics, Qwen2-VL, QLoRA, GRPO. The arm at this stop solves the real SO-101 inverse kinematics for each target.</p>
       </details>
     </article>
   </section>
 
   <section class="stop" id="marschair" data-stop="marschair" data-label="MARSChair" data-sub="A robot that sets up rooms">
-    <figure class="still"><img src="img/stops/marschair.webp" alt="MARSChair, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 02 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/marschair.webp" alt="Conference-room scale model and robot beside the sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 02 on the drive</figcaption></figure>
     <article class="dest sec" id="p-marschair">
       <p class="k"><b>02</b> · Robotics · Purdue MARS Lab</p>
       <h2>MARSChair</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>Take a job nobody wants off people’s hands: setting up a conference room’s tables and chairs.</dd></div><div><dt>What I did</dt><dd>In Purdue’s MARS Lab I designed a $989 attachment for the lab’s robot and wrote the simulation and planning software that drives it.</dd></div><div><dt>Result</dt><dd>In simulation it set up the room in 100 of 100 randomized runs, with tables within half a centimeter; the hardware is designed, not yet built.</dd></div></dl>
+      <dl class="brief"><div><dt>Goal</dt><dd>Automate setting up conference room tables and chairs so people do not have to.</dd></div><div><dt>What I did</dt><dd>In Purdue’s MARS Lab, I designed a $989 robot attachment and wrote the simulation and path-planning software that drives it.</dd></div><div><dt>Result</dt><dd>In simulation it succeeded in 100 of 100 randomized runs with tables within half a centimeter, with hardware designed but not built.</dd></div></dl>
       <figure class="blk">
-        <div class="shot dark"><video data-src="img/mars/rows.mp4" data-poster="img/mars/rows.webp" data-loop muted loop playsinline preload="none" aria-label="Simulation recording: the robot setting out rows of tables and chairs"></video></div>
-        <figcaption class="cap">A recorded run of the “rows” layout in MuJoCo. The scale model on the island replays a run of the same layout, pose for pose: two tables and four chairs, 25 minutes of simulated time in about half a minute.</figcaption>
+        <div class="shot dark"><video data-src="img/mars/rows.mp4" data-poster="img/mars/rows.webp" data-loop muted loop playsinline preload="none" aria-label="Simulation recording of the robot arranging rows of tables and chairs"></video></div>
+        <figcaption class="cap">A recorded run of the “rows” layout in MuJoCo. The scale model at this stop replays a run of the same layout, pose for pose: two tables and four chairs, 25 minutes of simulated time in about half a minute.</figcaption>
       </figure>
       <div class="stats blk">
-        <div><b>100 / 100</b><span>room setups: a table and two chairs, hard floor and carpet</span></div>
+        <div><b>100 / 100</b><span>runs: 1 table, 2 chairs, hard floor and carpet</span></div>
         <div><b>0.17 cm</b><span>median table error (worst 0.35 cm, 0.33°)</span></div>
         <div><b>49 / 50</b><span>full layouts: 90 tables and 178 chairs placed</span></div>
         <div><b>$989</b><span>attachment, 19.3 kg, nine printed parts</span></div>
@@ -173,37 +176,37 @@
       <details class="more"><summary>The full story</summary>
       <div class="blk">
         <p>I’m an undergraduate researcher in Purdue’s Mechanisms and Robotic Systems (MARS) Lab, with Prof. Yu She. The robot is the lab’s <b>Fetch Freight</b> base, and the furniture is the lab’s real furniture: flip-top tables on casters and sled-base chairs, modeled from their makers’ dimensions.</p>
-        <p>My first design used two arms. They were the wrong tool: each can push about 15–25 N, and a sled chair on carpet takes about 38 N to keep moving. The robot now has <b>no arms at all</b>, just one passive attachment on its front, built from 80/20 aluminum extrusion and nine 3D-printed parts. It drives its fork under a table to dock with the leg, and cradles a chair’s rear legs to push it. A <b>hybrid A* planner</b> with Dubins connections plans every move around what is already placed, a closed-loop tracker follows it, and a loaded robot never reverses or turns in place.</p>
+        <p>My first design used two robot arms, which were too weak: each pushes about 15–25 N, while a sled chair on carpet needs about 38 N to keep moving. The robot now has <b>no arms at all</b>, using one passive front attachment made of 80/20 aluminum extrusion and nine 3D-printed parts. Its fork slides under a table to dock with the leg and cradles a chair’s rear legs to push it. A <b>hybrid A* planner</b> with Dubins curves (smooth, car-like turning paths) routes every move around placed furniture, a closed-loop controller tracks the path, and the loaded robot never reverses or turns in place.</p>
       </div>
       <p class="cap">Friction, mass and start poses are randomized in every run. Chairs land within 1 cm of their slots.</p>
-      <button class="shot blk" type="button" data-lb="img/mars/attachment.webp" data-cap="The final attachment on the Freight base: 80/20 extrusion, with the printed parts in orange"><img src="img/mars/attachment.webp" alt="CAD of the attachment on the Freight base" loading="lazy" width="1100" height="842" /></button>
-      <p class="cap">The final attachment (Onshape). A finite-element check found the printed tongue at a safety factor of 1.0; an aluminum core took it to 7.1.</p>
-      <p class="honest blk"><b>What this isn’t yet.</b> All of it is simulation: nothing has run on the real robot, and the attachment is designed and costed, not built. The 100-run result is from the attachment just before the final one; the final model has passed 18 of 18 full runs.</p>
+      <button class="shot blk" type="button" data-lb="img/mars/attachment.webp" data-cap="The final attachment on the Freight base: 80/20 extrusion, with the printed parts in orange"><img src="img/mars/attachment.webp" alt="CAD model of the attachment on the robot base" loading="lazy" width="1100" height="842" /></button>
+      <p class="cap">The final attachment in Onshape. A finite-element stress check put the printed tongue at a 1.0 safety factor, and an aluminum core raised it to 7.1.</p>
+      <p class="honest blk"><b>What this isn’t yet.</b> Everything here is simulation. Nothing has run on the real robot, and the attachment is designed and priced, not built. The 100-run result used the revision just before the final one. The final model has passed 18 of 18 full runs.</p>
       <p class="tags blk"><b>Built with</b> MuJoCo, Python, hybrid A*, Dubins paths, CadQuery, Onshape, finite-element analysis. 278 tests.</p>
       </details>
     </article>
   </section>
 
   <section class="stop" id="hopper" data-stop="hopper" data-label="HOPPER" data-sub="A jumping lunar rover">
-    <figure class="still"><img src="img/stops/hopper.webp" alt="HOPPER, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 03 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/hopper.webp" alt="Six-legged HOPPER lunar rover beside its sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 03 on the drive</figcaption></figure>
     <article class="dest sec" id="p-hopper">
       <p class="k"><b>03</b> · Robotics · NASA RASC-AL 2027</p>
       <h2>HOPPER</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>Reach lunar terrain a wheeled rover cannot, for NASA’s 2027 university design competition.</dd></div><div><dt>What I did</dt><dd>For Purdue’s team I built the CAD, the physics simulation, and a search across more than 1,800 candidate designs.</dd></div><div><dt>Result</dt><dd>The chosen six-legged rover walks, climbs 30° slopes and jumps 2.3 m in simulation; it is a concept, with the proposal due February 2027.</dd></div></dl>
+      <dl class="brief"><div><dt>Goal</dt><dd>Reach lunar terrain that wheeled rovers cannot, for NASA’s 2027 university design competition.</dd></div><div><dt>What I did</dt><dd>For Purdue’s team, I built the CAD model, physics simulation, and a search across more than 1,800 candidate designs.</dd></div><div><dt>Result</dt><dd>In simulation the six-legged rover walks, climbs 30° slopes, and jumps 2.3 m, still a concept with the proposal due February 2027.</dd></div></dl>
       <figure class="blk">
         <div class="shot dark"><video src="img/hopper/demo.mp4" data-poster="img/hopper/render.webp" controls muted playsinline preload="none" aria-label="Simulation recording: the rover walking, jumping and landing"></video></div>
-        <figcaption class="cap">Walk, crouch, jump, land: the selected design in MuJoCo under lunar gravity. The rover on the plinth replays a run recorded from the same simulation; in that run it walks at 0.42 m/s and jumps 2.28 m.</figcaption>
+        <figcaption class="cap">Walk, crouch, jump, land: the selected design in MuJoCo under lunar gravity. The rover at this stop replays a recorded run from the same simulation, walking at 0.42 m/s and jumping 2.28 m.</figcaption>
       </figure>
       <div class="stats blk">
-        <div><b>2.31 m</b><span>forward jump (1.59 m high, jumping straight up)</span></div>
+        <div><b>2.31 m</b><span>forward jump (1.59 m jumping straight up)</span></div>
         <div><b>30°</b><span>slopes climbed, at 0.38 m/s</span></div>
         <div><b>0.50 m/s</b><span>walking on flat ground, tripod gait</span></div>
         <div><b>226 kg</b><span>six legs, 600 Wh battery, one MMRTG</span></div>
       </div>
       <details class="more"><summary>The full story</summary>
       <div class="blk">
-        <p>RASC-AL is NASA’s university design competition, and this is our team’s concept for the 2027 “Enabling Extreme Exploration” theme. The rover stands on six three-jointed legs with a spring in each shin. To jump it crouches and winds the springs, lets go, and re-catches them on landing. A radioisotope generator keeps it powered where there is no sunlight.</p>
-        <p>I didn’t choose the design by hand. One set of parameters (leg count, battery size, generator) generates both the CAD and the simulation model, so every candidate can be built and tested the same way. A sweep of <b>105 designs</b> picked the layout, and <b>1,741 simulated variants</b> tuned it; 669 met every requirement.</p>
+        <p>RASC-AL is NASA’s university design competition, and this is our team’s concept for the 2027 “Enabling Extreme Exploration” theme. The rover stands on six three-jointed legs with a spring in each shin. To jump it crouches and winds the springs, lets go, and re-catches them on landing. A radioisotope generator (MMRTG) keeps it powered where there is no sunlight.</p>
+        <p>I didn’t pick the design by hand. One set of parameters (leg count, battery size, generator) generates both the CAD and simulation models, so every candidate builds and tests the same way. A sweep of <b>105 designs</b> chose the layout, and <b>1,741 simulated variants</b> tuned it. Of those, 669 met every requirement.</p>
       </div>
       <div class="pair blk">
         <button class="shot dark" type="button" data-lb="img/hopper/sequence.webp" data-cap="The jump, frame by frame: crouched with springs wound, lift-off, apex, legs re-aimed, landed with springs re-caught"><img src="img/hopper/sequence.webp" alt="Six frames of the rover's jump" loading="lazy" width="1400" height="660" /></button>
@@ -216,17 +219,17 @@
   </section>
 
   <section class="stop" id="neurons" data-stop="neurons" data-label="Neuron steering" data-sub="344 neurons, shorter answers">
-    <figure class="still"><img src="img/stops/neurons.webp" alt="Neuron steering, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 04 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/neurons.webp" alt="Roadside billboard plotting model neurons beside its sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 04 on the drive</figcaption></figure>
     <article class="dest sec" id="p-neurons">
       <p class="k"><b>04</b> · Machine learning · Interpretability</p>
-      <h2>Steering a model by its neurons</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>Find out whether a language model’s behavior can be changed precisely from the inside, without retraining it.</dd></div><div><dt>What I did</dt><dd>I found 344 neurons in a 4-billion-parameter model that set how long its answers run, and tested the edit under sealed, blind-graded conditions.</dd></div><div><dt>Result</dt><dd>Answers came out 37% shorter with accuracy within a point; each test still missed one preset bar, and I report that as the result.</dd></div></dl>
+      <h2>Steering an AI model by its neurons</h2>
+      <dl class="brief"><div><dt>Goal</dt><dd>Test whether I can steer an AI language model’s behavior from inside its network without retraining it.</dd></div><div><dt>What I did</dt><dd>I found 344 neurons in a 4-billion-parameter AI model that control answer length, then ran sealed, blind-graded tests on that edit.</dd></div><div><dt>Result</dt><dd>Answers came out 37% shorter with accuracy within a point, though each test still missed one preset bar and did not cleanly pass.</dd></div></dl>
       <button class="shot dark blk" type="button" data-lb="img/ml/self-steer-demo.webp" data-cap="The demo: Qwen asks for a mode it doesn't have, Claude builds “eli5” in 3.77 s, and Qwen switches it on for its answer"><img src="img/ml/self-steer-demo.webp" alt="Chat interface in which the model requests a new mode and uses it" loading="lazy" width="1200" height="1114" /></button>
       <details class="more"><summary>The full story</summary>
       <h3>Lazy Genius</h3>
       <div class="blk" style="margin-top:12px">
-        <p>The model is <b>Qwen3.5-4B</b>. The edit is 344 neurons across its MLP layers: an 8-neuron core found by an automated search, plus 336 small corrections fit to undo the core’s mistakes. It is on for six tokens, then off, and the model finishes on its own.</p>
-        <p>To find out whether it really works, I ran two sealed tests. For each, the rules and the analysis script were hashed before the questions existed; 96 new questions were written by an agent that never saw the model’s output; and 16 blind graders (themselves language models) scored the answers without knowing which were edited. That is 1,536 graded answers.</p>
+        <p>The model is <b>Qwen3.5-4B</b>. The edit targets 344 neurons in its MLP (internal processing) layers: an 8-neuron core from automated search plus 336 small offsets to fix the core’s errors. It runs for the first six tokens (word pieces), then turns off while the model finishes.</p>
+        <p>To check whether it truly works, I ran two sealed tests. Before any questions existed, I locked the rules and analysis script with a cryptographic hash. An agent that never saw the model’s output wrote 96 new questions, and 16 blind AI graders scored the answers without knowing which ones were edited. That totaled 1,536 graded answers.</p>
       </div>
       <table class="tbl blk">
         <thead><tr><th></th><th>Test 1</th><th>Test 2</th></tr></thead>
@@ -241,7 +244,7 @@
       <p class="honest blk"><b>Neither test was a clean pass,</b> and that is the result. Test 1 missed its concision measure. Test 2 missed its accuracy bound by 0.2 points. The effect is real and specific, though: random neurons at the same dose changed length by 4% and 7%, and the same neurons pushed the other way made answers 24% and 16% longer.</p>
       <h3>Self-steer</h3>
       <div class="blk" style="margin-top:12px">
-        <p>Then I gave the model the switch. Qwen gets a tool that turns edits to its own MLP layers on and off in the middle of a conversation (switching costs about a microsecond), and when no edit fits, it can ask Claude to build one from a few contrasting examples: 3.9 seconds of compute for a new mode.</p>
+        <p>Next, I gave the model control of the switch. Qwen gets a tool to toggle edits to its own MLP layers mid-conversation, taking about a microsecond. When no saved edit fits, it can ask Claude to build a new mode from a few contrasting examples in 3.9 seconds of compute.</p>
         <p>The question that mattered turned out to be who decides when the edit is on.</p>
       </div>
       <div class="rows blk" role="table" aria-label="Who decides when the edit is on: answer length and accuracy">
@@ -259,17 +262,17 @@
         <a class="btn" href="https://github.com/21J3phy/self-steer" target="_blank" rel="noopener">Self-steer on GitHub</a>
         <a class="btn" href="https://github.com/21J3phy/self-steer/blob/main/paper/self-steer.pdf" target="_blank" rel="noopener">Read the paper</a>
       </div>
-      <p class="tags blk"><b>Built with</b> MLX, PyTorch, MCP, pre-registered and blind-graded tests. The display in the room plots the real recipe: every dot is one of the 344 neurons, at its layer and index.</p>
+      <p class="tags blk"><b>Built with</b> MLX, PyTorch, MCP, pre-registered and blind-graded tests. The billboard at this stop plots the real recipe: every dot is one of the 344 neurons at its layer and index.</p>
       </details>
     </article>
   </section>
 
   <section class="stop" id="robotics" data-stop="robotics" data-label="FTC robotics" data-sub="Team 12096, four seasons">
-    <figure class="still"><img src="img/stops/robotics.webp" alt="FTC robotics, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 05 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/robotics.webp" alt="FTC competition robot on a floor mat beside its sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 05 on the drive</figcaption></figure>
     <article class="dest sec" id="p-robotics">
       <p class="k"><b>05</b> · Robotics · Mechanical</p>
       <h2>Absolute Zero, FTC #12096</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>Win FIRST Tech Challenge matches with a robot our team designed and built from nothing.</dd></div><div><dt>What I did</dt><dd>As captain for four seasons I designed every mechanism in CAD, built them, and wrote the autonomous and driver code.</dd></div><div><dt>Result</dt><dd>We advanced to the Chesapeake championship.</dd></div></dl>
+      <dl class="brief"><div><dt>Goal</dt><dd>Win FIRST Tech Challenge robotics matches with a custom robot our team designed and built from scratch.</dd></div><div><dt>What I did</dt><dd>As team captain for four seasons, I designed every mechanism in CAD, built them, and wrote the autonomous and driver code.</dd></div><div><dt>Result</dt><dd>We advanced to the Chesapeake championship.</dd></div></dl>
       <button class="shot blk" type="button" data-lb="img/ftc/ftc-final.webp" data-cap="The competition robot, team 12096"><img src="img/ftc/ftc-final.webp" alt="The 12096 competition robot on the field" loading="lazy" width="760" height="570" /></button>
       <div class="stats three blk">
         <div><b>4</b><span>seasons as captain</span></div>
@@ -279,16 +282,16 @@
       <details class="more"><summary>The full story</summary>
       <div class="blk">
         <p>I designed the robot’s mechanisms in Fusion 360: a chassis machined from 1/8″ aluminum, rollers printed in two materials in one job, and a flywheel shooter on a 360° turret. Then I built them.</p>
-        <p>I also wrote the autonomous and driver code in Java, with <b>PID loops</b>, <b>encoder and gyro sensor fusion</b>, and <b>odometry</b>. We advanced to the <b>Chesapeake championship</b>.</p>
+        <p>I wrote the Java driver and autonomous code: <b>PID loops</b>, <b>encoder and gyro sensor fusion</b>, and <b>odometry</b> (position tracking). We reached the <b>Chesapeake championship</b>.</p>
       </div>
-      <p class="lab2 blk">Build log: tap a part</p>
+      <p class="lab2 blk">Build log: select a part</p>
       <div class="log" id="log"></div>
       </details>
     </article>
   </section>
 
   <section class="stop" id="engine" data-stop="engine" data-label="LEGO engine" data-sub="Runs on a vacuum">
-    <figure class="still"><img src="img/stops/engine.webp" alt="LEGO engine, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 06 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/engine.webp" alt="LEGO vacuum engine on a concrete stand beside its sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 06 on the drive</figcaption></figure>
     <article class="dest sec" id="p-engine">
       <p class="k"><b>06</b> · Mechanical · Side build</p>
       <h2>LEGO vacuum engine</h2>
@@ -303,18 +306,18 @@
             <div><b>90°</b><span>valve timing</span></div>
             <div><b>0</b><span>motors</span></div>
           </div>
-          <p class="cap">The model on the window ledge is a reconstruction from this video.</p>
+          <p class="cap">The model at this stop is reconstructed from this video.</p>
         </div>
       </div>
     </article>
   </section>
 
   <section class="stop" id="research" data-stop="research" data-label="Vortex propulsion" data-sub="First-author IEEE paper">
-    <figure class="still"><img src="img/stops/research.webp" alt="Vortex propulsion, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 07 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/research.webp" alt="Wind-tunnel test rig beside its roadside sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 07 on the drive</figcaption></figure>
     <article class="dest sec" id="p-research">
       <p class="k"><b>07</b> · Research · Fluid mechanics</p>
       <h2>Passive vortex propulsion in air</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>See whether a vehicle could win back energy from the swirling air it leaves behind, the way fish do in water.</dd></div><div><dt>What I did</dt><dd>I designed and built a wind rig and its force sensor, ran 20 trials, and wrote the paper as first author.</dd></div><div><dt>Result</dt><dd>The fin was pushed forward with 3.1 N of net thrust (p < 0.001), the first time this was shown in air, and IEEE published it.</dd></div></dl>
+      <dl class="brief"><div><dt>Goal</dt><dd>Test whether a vehicle can recover energy from the swirling air it leaves behind, the way fish do in water.</dd></div><div><dt>What I did</dt><dd>I designed and built a wind rig and its force sensor, ran 20 trials, and wrote the paper as first author.</dd></div><div><dt>Result</dt><dd>The fin produced 3.1 N of forward net thrust (p < 0.001), the first demonstration in air, and IEEE published the paper.</dd></div></dl>
       <figure class="flow blk">
         <canvas id="flowCanvas" width="1050" height="400" aria-label="Live flow simulation of the selected configuration"></canvas>
         <div class="conds" role="group" aria-label="Test configuration">
@@ -322,7 +325,7 @@
           <button class="cond" type="button" data-cond="cyl" aria-pressed="false"><span class="lab">B · Cylinder alone</span><b>0 N</b><span>Vortices, but nothing to push. The carriage never moved.</span></button>
           <button class="cond" type="button" data-cond="both" aria-pressed="true"><span class="lab">C · Cylinder + fin</span><b class="pos">+3.1 N thrust</b><span>Pushed into the wind in all 20 trials.</span></button>
         </div>
-        <figcaption><b>How it works:</b> the fin sits on a bearing, free to pivot. As vortices pass on alternating sides, it swings to redirect each one across, and that redirected flow pushes it forward. Here the fin’s angle comes from the simulated flow itself (2D lattice Boltzmann, Re 150). The forces are the ones I measured on the rig.</figcaption>
+        <figcaption><b>How it works:</b> the fin pivots freely on a bearing. As swirling air vortices pass on alternating sides, it swings to redirect each one, pushing the fin forward. Here the fin’s angle responds to a live 2D lattice Boltzmann fluid simulation (Reynolds number Re 150), while the displayed forces are what I measured on the rig.</figcaption>
       </figure>
       <div class="stats blk">
         <div><b>+3.1 N</b><span>mean net thrust</span></div>
@@ -332,11 +335,11 @@
       </div>
       <details class="more"><summary>The full story</summary>
       <div class="blk">
-        <p>It started with my Honda Civic: could a car waste less energy in the air it leaves behind? Fish already do this. A trout behind a rock slaloms between the vortices it sheds and cuts its own muscle effort, but every passive-propulsion experiment I could find had been done in water.</p>
-        <p>So I built a rig to test it in air: a leaf blower through a fan to straighten the flow, a cylinder to shed the vortex street, and a <b>3D-printed NACA 0012 fin</b> on a bearing and an <b>MGN7 linear carriage</b>. The carriage pressed on a <b>100 g load cell</b> that I soldered, calibrated, and logged at <b>1.2 kHz</b>.</p>
+        <p>The idea started with my Honda Civic: I wondered whether a car could waste less energy in the swirling air behind it. Fish already do this. A trout behind a rock weaves between shed vortices to save muscle effort, but every passive-propulsion test I found had been done in water.</p>
+        <p>I built a wind rig: a leaf blower pushing air through a fan to straighten flow, a cylinder to shed alternating vortices, and a <b>3D-printed NACA 0012 fin</b> (symmetric airfoil) on a bearing and an <b>MGN7 linear carriage</b> rail. The carriage pressed a <b>100 g load cell</b> force sensor that I soldered, calibrated, and logged at <b>1.2 kHz</b>.</p>
       </div>
       <button class="shot blk" type="button" data-lb="img/vortex-rig.webp" data-cap="Fig. 1: the apparatus. Leaf blower (I) through fan (G), past cylinder (F), onto fin (D) on its rail (B) and load cell (E)."><img src="img/vortex-rig.webp" alt="Top view of the test rig on a pegboard" loading="lazy" width="1058" height="490" /></button>
-      <p class="cap">The real rig, from the paper (Fig. 1). The bench under the display is modeled on it.</p>
+      <p class="cap">The real rig, from the paper (Fig. 1). The bench at this stop is modeled on it.</p>
       <div class="seals blk">
         <span class="seal"><b>IEEE</b><span><strong>First author</strong>, EngiTek 2025</span></span>
         <span class="seal"><b>AIAA</b><span><strong>Aerospace Award</strong>, Regional Science &amp; Engineering Fair</span></span>
@@ -352,118 +355,118 @@
   </section>
 
   <section class="stop" id="software" data-stop="software" data-label="Software" data-sub="Apps and tools I shipped">
-    <figure class="still"><img src="img/stops/software.webp" alt="Software, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 08 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/software.webp" alt="Desk with terminal and phone beside its roadside sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 08 on the drive</figcaption></figure>
     <article class="dest sec" id="p-software">
       <p class="k"><b>08</b> · Software</p>
       <h2>Software I’ve shipped</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>Fix problems I kept running into myself, and ship the fix so other people can use it.</dd></div><div><dt>What I did</dt><dd>I designed, built and released eight apps and tools, most of them on my own.</dd></div><div><dt>Result</dt><dd>They are in public use: a Mac app that sets up your work, an iPhone app that makes phone calls for you, and open-source tools for AI agents.</dd></div></dl>
+      <dl class="brief"><div><dt>Goal</dt><dd>Solve recurring problems I ran into myself and ship tools other people can use too.</dd></div><div><dt>What I did</dt><dd>I designed, built, and released eight apps and tools, most of them on my own.</dd></div><div><dt>Result</dt><dd>They are in public use: a Mac workspace app, an iPhone app that makes phone calls for you, and open-source tools for AI agents.</dd></div></dl>
       <details class="more"><summary>All eight, with links</summary>
       <div class="cards blk">
         <article class="card" id="charya">
           <div class="th"><img class="fit" src="img/apps/charya-icon.webp" alt="" loading="lazy" /></div>
-          <div><h4>Charya <small>Mac app · solo</small></h4>
+          <div><h3>Charya <small>Mac app · solo</small></h3>
             <p>A menu-bar app that learns your routine and sets your Mac up before you sit down: the apps, pages and documents for each class or task, with an undo. The learner is a transparent counting model, not a language model, and I tune it against a simulator that plays 100 made-up people for 100 days through the real decision code.</p>
             <p class="n">751 commits in its first 30 days · 1,358 tests · 94 downloads in week one (October 2026)</p>
             <div class="mt"><a href="https://getcharya.com" target="_blank" rel="noopener">getcharya.com</a></div></div>
         </article>
         <article class="card" id="deadlinefloat">
           <div class="th"><img src="img/apps/deadlinefloat.webp" alt="" loading="lazy" /></div>
-          <div><h4>DeadlineFloat <small>Mac app · solo</small></h4>
-            <p>Your Google Calendar as a ruler down the edge of your screen, with a needle for now. Hover and it opens into your day; drag an event to move it. Native SwiftUI with no third-party packages, signed and notarized, and a license server that is two stateless functions and no database.</p>
+          <div><h3>DeadlineFloat <small>Mac app · solo</small></h3>
+            <p>Shows your Google Calendar as a ruler along your screen edge with a live time needle. Hover to expand your day, or drag an event to reschedule it. Built in native SwiftUI with zero third-party packages, signed and notarized, with a database-free license server of two stateless functions.</p>
             <p class="n">Version 1.3, October 2026</p>
             <div class="mt"><a href="https://deadlinefloat.vercel.app" target="_blank" rel="noopener">deadlinefloat.vercel.app</a></div></div>
         </article>
         <article class="card" id="spareme">
           <div class="th"><img src="img/shot-spareme.webp" alt="" loading="lazy" /></div>
-          <div><h4>SpareMe <small>iPhone app · solo</small></h4>
+          <div><h3>SpareMe <small>iPhone app · solo</small></h3>
             <p>An AI that makes the phone calls you dread. Give it a number and one line of intent: it dials, works the phone tree, waits on hold, talks to the representative and hands back a written outcome. You watch a live transcript and can type it an instruction, listen in, or take the call over. SwiftUI app, Node and TypeScript backend on Twilio and OpenAI, per-minute billing through StoreKit.</p>
             <p class="n">On the App Store since August 2026</p>
             <div class="mt"><a href="https://apps.apple.com/us/app/spareme-ai-phone-delegate/id6793629023" target="_blank" rel="noopener">App Store</a><a href="https://getspareme.com" target="_blank" rel="noopener">getspareme.com</a></div></div>
         </article>
         <article class="card" id="silk">
           <div class="th"><img src="img/shot-silk.webp" alt="" loading="lazy" /></div>
-          <div><h4>Silk <small>open source · solo</small></h4>
-            <p>Messaging between AI agents, with people in control: your agent can message someone else’s only after their owner says yes. End-to-end encrypted with a post-quantum hybrid handshake, every event on a public tamper-evident ledger, and proof-of-work postage on unsolicited contact. A public relay is live, and it is listed in the MCP Registry.</p>
+          <div><h3>Silk <small>open source · solo</small></h3>
+            <p>Messaging between AI agents with humans in control: your agent can message another only after its owner approves. It uses end-to-end encryption with a post-quantum hybrid handshake, a public tamper-evident event ledger, and proof-of-work postage on unsolicited contact. A public relay is live and listed in the MCP Registry.</p>
             <p class="n">7,825 messages/s on one laptop · 0 of 72,766 acknowledged writes lost across 20 forced crashes</p>
             <div class="mt"><a href="https://github.com/21J3phy/silk" target="_blank" rel="noopener">GitHub</a><a href="https://silk-relay.vercel.app/benchmarks" target="_blank" rel="noopener">Benchmarks</a></div></div>
         </article>
         <article class="card" id="oh">
           <div class="th"><img src="img/shot-oh.webp" alt="" loading="lazy" /></div>
-          <div><h4>Oh <small>open source · solo</small></h4>
+          <div><h3>Oh <small>open source · solo</small></h3>
             <p>Shared memory for AI coding agents. It captures Claude Code and Codex sessions, scrubs secrets locally, and answers “why is this code like this?” over MCP, with citations, without interrupting whoever wrote it.</p>
             <div class="mt"><a href="https://github.com/21J3phy/Oh" target="_blank" rel="noopener">GitHub</a><a href="https://www.npmjs.com/package/oh-brain" target="_blank" rel="noopener">npm</a></div></div>
         </article>
         <article class="card" id="hammercard">
           <div class="th"><img src="img/apps/hammercard.webp" alt="" loading="lazy" /></div>
-          <div><h4>HammerCard <small>with Soumil Bhandari</small></h4>
-            <p>NFC business cards for Purdue students: tap the card and your page opens, with your contact, résumé and links. I built the payment and card-publishing stack. No framework: static pages and a handful of functions.</p>
+          <div><h3>HammerCard <small>with Soumil Bhandari</small></h3>
+            <p>Tap-to-share NFC business cards for Purdue students: tap a phone to open your contact info, résumé, and links. I built the payment and card-publishing stack using static pages and a handful of functions, with no framework.</p>
             <div class="mt"><a href="https://hammercard.org" target="_blank" rel="noopener">hammercard.org</a></div></div>
         </article>
         <article class="card" id="khali">
           <div class="th"><img src="img/shot-khali.webp" alt="" loading="lazy" /></div>
-          <div><h4>Khali <small>iPhone app · co-founder</small></h4>
+          <div><h3>Khali <small>iPhone app · co-founder</small></h3>
             <p>Short-form news that keeps the central claim and the original reporting one tap away. Built with a small team: a SwiftUI app on a Node and Python pipeline.</p>
             <div class="mt"><a href="https://apps.apple.com/us/app/khali/id6759009203" target="_blank" rel="noopener">App Store</a></div></div>
         </article>
         <article class="card" id="omarchy">
           <div class="th"><img src="img/apps/pomodoro.webp" alt="" loading="lazy" /></div>
-          <div><h4>Omarchy widgets <small>open source · Linux</small></h4>
+          <div><h3>Omarchy widgets <small>open source · Linux</small></h3>
             <p>Two small desktop widgets: a toaster-shaped pomodoro timer that locks you to your workspace until it pops, and one that keeps the laptop awake, lid closed, while coding agents are still working.</p>
             <div class="mt"><a href="https://github.com/21J3phy/omarchy-pomodoro" target="_blank" rel="noopener">Pomodoro</a><a href="https://github.com/21J3phy/omarchy-agent-stay-awake" target="_blank" rel="noopener">Stay awake</a></div></div>
         </article>
       </div>
-      <p class="cap blk">On the desk in the room: Silk in the terminal, SpareMe on the phone, and the blog in Notes.</p>
+      <p class="cap blk">On the desk at this stop: Silk in the terminal, SpareMe on the phone, and the blog in Notes.</p>
       </details>
     </article>
   </section>
 
   <section class="stop" id="more" data-stop="more" data-label="More projects" data-sub="30k users in a month">
-    <figure class="still"><img src="img/stops/more.webp" alt="More projects, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 09 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/more.webp" alt="Workshop shelves, tool cart, and boxes beside the sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 09 on the drive</figcaption></figure>
     <article class="dest sec" id="p-more">
       <p class="k"><b>09</b> · More projects</p>
-      <h2>The one that hit 30,000 users in a month, and the rest</h2>
+      <h2>30,000 users in a month, and more</h2>
       <dl class="brief"><div><dt>Goal</dt><dd>Build things people actually want to use, and learn what it takes to run them.</dd></div><div><dt>What I did</dt><dd>I built a real-time webcam game scored by machine learning: the client, the matchmaking, and the model service.</dd></div><div><dt>Result</dt><dd>It reached 30,000 users in its first month.</dd></div></dl>
       <article class="card big blk">
         <img src="img/shot-chad.webp" alt="Chad vs. Chud game screen" loading="lazy" />
         <div class="tx">
           <div class="num">30,000 users<small>in its first month</small></div>
-          <h4 style="margin-top:12px">Chad vs. Chud</h4>
-          <p>A real-time 1v1 webcam game with machine-learning scoring. I built the Next.js client, a Socket.IO and WebRTC matchmaker, and a FastAPI service running a fine-tuned ResNet-18 + ArcFace ensemble, plus tournaments, leaderboards and a Stripe cosmetics shop. It peaked at over 100 players online at once. I no longer maintain it.</p>
+          <h3 style="margin-top:12px">Chad vs. Chud</h3>
+          <p>A real-time 1v1 webcam game with machine-learning scoring. I built the Next.js front end, a Socket.IO and WebRTC matchmaker, and a FastAPI service running a fine-tuned ResNet-18 + ArcFace vision ensemble, plus tournaments, leaderboards, and a Stripe cosmetics shop. It peaked at over 100 concurrent players. I no longer maintain it.</p>
         </div>
       </article>
       <details class="more"><summary>The rest of the list</summary>
       <div class="plist blk">
-        <div class="pr"><div class="th"><img src="img/motor-worn.webp" alt="" loading="lazy" /></div><div><h4>Motor-based resistance trainer <small>RSEF 2025</small></h4><p>Strength training with no weights or wall power: a 188:1 geared motor between drawer slides, PWM-controlled by an Arduino. It took three prototypes, and the force curve came out linear.</p><div class="mt"><span class="n">R² = 0.993 · $214.95</span><a href="motor-resistance-poster.pdf" data-doc="poster" data-pages="2" data-title="Motor-Based Resistance System — RSEF 2025 poster">Poster</a></div></div></div>
-        <div class="pr"><div class="th"><img class="cad" src="img/apps/zantine.svg" alt="" loading="lazy" /></div><div><h4>Zantine <small>with Pranav Divichenchu</small></h4><p>A benchmark for teams of AI agents: ten seats play a text game of interdependent, auto-graded tasks while up to two secret impostors sabotage. The engine is built and tested; no model has been scored yet.</p><div class="mt"><a href="https://github.com/21J3phy/zantine" target="_blank" rel="noopener">GitHub</a></div></div></div>
-        <div class="pr"><div class="th"><img src="img/shot-b2a.webp" alt="" loading="lazy" /></div><div><h4>b2alpha.io <small>co-founder · retired</small></h4><p>An open agent-to-agent protocol with secure messaging and DNS-based discovery.</p><div class="mt"><span class="n">2,000+ business users</span></div></div></div>
-        <div class="pr"><div class="th"><img src="img/shot-pv.webp" alt="" loading="lazy" /></div><div><h4>PredictionView <small>co-founder · retired</small></h4><p>A trading hub for Kalshi prediction markets. I owned the Express + Prisma/Postgres backend.</p><div class="mt"><span class="n">127-route API</span></div></div></div>
-        <div class="pr"><div class="th"><img class="cad" src="img/cad/bridge-v2.webp" alt="" loading="lazy" /></div><div><h4>Truss bridge <small>Science Olympiad</small></h4><p>Scored on load per gram. For V2 I thinned the members and arched the top chord.</p></div></div>
-        <div class="pr"><div class="th"><img src="img/shot-ev.webp" alt="" loading="lazy" /></div><div><h4>Electric vehicle <small>Science Olympiad</small></h4><p>Accelerates, then brakes to a target distance: a goBILDA motor, a quadrature encoder, and a tuned PID loop.</p></div></div>
-        <div class="pr"><div class="th"><img class="cad" src="img/cad/ev-cad.webp" alt="" loading="lazy" /></div><div><h4>Purdue Formula SAE <small>Fall 2026</small></h4><p>Joined the vehicle team and finished the design-onboarding sprint in CAD.</p></div></div>
+        <div class="pr"><div class="th"><img src="img/motor-worn.webp" alt="" loading="lazy" /></div><div><h3>Motor-based resistance trainer <small>RSEF 2025</small></h3><p>Strength training without weights or wall power: a 188:1 geared motor between drawer slides, driven by an Arduino using PWM (pulse-width modulation). Three prototypes yielded a linear force curve.</p><div class="mt"><span class="n">R² = 0.993 · $214.95</span><a href="motor-resistance-poster.pdf" data-doc="poster" data-pages="2" data-title="Motor-Based Resistance System — RSEF 2025 poster">Poster</a></div></div></div>
+        <div class="pr"><div class="th"><img class="cad" src="img/apps/zantine.svg" alt="" loading="lazy" /></div><div><h3>Zantine <small>with Pranav Divichenchu</small></h3><p>A benchmark for AI agent teams: ten players run a text game of interdependent, auto-graded tasks while up to two hidden impostors sabotage them. The engine is built and tested, and no models have been scored yet.</p><div class="mt"><a href="https://github.com/21J3phy/zantine" target="_blank" rel="noopener">GitHub</a></div></div></div>
+        <div class="pr"><div class="th"><img src="img/shot-b2a.webp" alt="" loading="lazy" /></div><div><h3>b2alpha.io <small>co-founder · retired</small></h3><p>An open agent-to-agent protocol with secure messaging and DNS-based discovery.</p><div class="mt"><span class="n">2,000+ business users</span></div></div></div>
+        <div class="pr"><div class="th"><img src="img/shot-pv.webp" alt="" loading="lazy" /></div><div><h3>PredictionView <small>co-founder · retired</small></h3><p>A trading hub for Kalshi prediction markets. I owned the Express + Prisma/Postgres backend.</p><div class="mt"><span class="n">127-route API</span></div></div></div>
+        <div class="pr"><div class="th"><img class="cad" src="img/cad/bridge-v2.webp" alt="" loading="lazy" /></div><div><h3>Truss bridge <small>Science Olympiad</small></h3><p>Scored on load held per gram. For V2, I thinned the struts and arched the top beam.</p></div></div>
+        <div class="pr"><div class="th"><img src="img/shot-ev.webp" alt="" loading="lazy" /></div><div><h3>Electric vehicle <small>Science Olympiad</small></h3><p>Accelerates and brakes to a target distance using a goBILDA motor, quadrature position encoder, and tuned PID control.</p></div></div>
+        <div class="pr"><div class="th"><img class="cad" src="img/cad/ev-cad.webp" alt="" loading="lazy" /></div><div><h3>Purdue Formula SAE <small>Fall 2026</small></h3><p>Joined the vehicle team and finished the design-onboarding sprint in CAD.</p></div></div>
       </div>
       </details>
     </article>
   </section>
 
-  <section class="stop" id="about" data-stop="about" data-label="About" data-sub="Who is driving">
-    <figure class="still"><img src="img/stops/about.webp" alt="About, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 10 on the drive</figcaption></figure>
+  <section class="stop" id="about" data-stop="about" data-label="About" data-sub="Purdue ME ’30 · experience">
+    <figure class="still"><img src="img/stops/about.webp" alt="Bike and backpack against the rail beside the sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 10 on the drive</figcaption></figure>
     <article class="dest sec" id="p-about">
       <p class="k"><b>10</b> · About</p>
       <h2>Nirav Surabhi</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>I want to build robots that do useful physical work, and I am looking for an engineering internship for summer 2027.</dd></div><div><dt>What I did</dt><dd>I study mechanical engineering at Purdue (class of 2030), do robotics research in the MARS Lab, and build and ship projects on my own.</dd></div><div><dt>Result</dt><dd>So far: a first-author IEEE paper, four seasons as a robotics captain, a CAD internship, and software in public use.</dd></div></dl>
+      <dl class="brief"><div><dt>Goal</dt><dd>I want to build robots that do useful physical work, and I am looking for an engineering internship for summer 2027.</dd></div><div><dt>What I did</dt><dd>I study mechanical engineering at Purdue (class of 2030), research robotics in the MARS Lab, and ship robotics and ML projects solo.</dd></div><div><dt>Result</dt><dd>So far: a first-author IEEE paper, four seasons as a robotics captain, a CAD internship, and software in public use.</dd></div></dl>
       <div class="me-row blk">
         <img src="img/face.webp" alt="Portrait of Nirav Surabhi" loading="lazy" />
-        <p class="lead" style="margin:0">Mechanical engineering at Purdue, class of 2030. I build robots, test them in simulation, and train the models that tell them where to go.</p>
+        <p class="lead" style="margin:0">I study mechanical engineering at Purdue (class of 2030), working in robotics and machine learning. I am looking for a summer 2027 engineering internship.</p>
       </div>
       <details class="more"><summary>Experience</summary>
       <p class="lab2 blk">Experience</p>
       <ul class="roles">
-        <li><h4>Purdue MARS Lab</h4><span class="when">Oct 2026 – now</span><span class="what">Undergraduate researcher, with Prof. Yu She</span><p>A MuJoCo simulation in which a Fetch Freight robot moves tables and chairs out of storage and sets up another room, and the attachment that lets it. <a href="#marschair" data-open="marschair">See MARSChair</a>.</p></li>
-        <li><h4>Purdue RASC-AL team</h4><span class="when">Fall 2026 – now</span><span class="what">CAD, simulation and design sweep</span><p>A jumping, six-legged lunar rover concept for NASA’s 2027 competition. <a href="#hopper" data-open="hopper">See HOPPER</a>.</p></li>
-        <li><h4>I3 Simulations</h4><span class="when">Jun 2025 – May 2026</span><span class="what">CAD intern</span><p>CAD models and haptic-feedback prototypes for medical-training simulators, plus prototype verification testing.</p></li>
-        <li><h4>The Bike Lane</h4><span class="when">Jun 2021 – Aug 2025</span><span class="what">Bike mechanic, intern then part-time staff</span><p>Built bikes from the frame up and ran the final safety inspection on every one.</p></li>
-        <li><h4>Ember Learning</h4><span class="when">Feb 2021 – 2022</span><span class="what">AI engineer and software intern</span><p>Wrote the LLM prompts behind the AP-tutor chatbots and built rubric-grading tests. The team won a Microsoft &amp; OpenAI grant and passed a $1M valuation.</p></li>
-        <li><h4>Purdue University</h4><span class="when">2026 – 2030</span><span class="what">B.S. Mechanical Engineering · Formula SAE</span><p>Also: Mathematics Scholar at the Central Virginia Governor’s School, and Presidential Volunteer Service Award (Silver).</p></li>
+        <li><h3>Purdue MARS Lab</h3><span class="when">Oct 2026 – now</span><span class="what">Undergraduate researcher, with Prof. Yu She</span><p>I built a MuJoCo simulation and front attachment for a Fetch Freight robot to pull tables and chairs from storage and set up a room. <a href="#marschair" data-open="marschair">See MARSChair</a>.</p></li>
+        <li><h3>Purdue RASC-AL team</h3><span class="when">Fall 2026 – now</span><span class="what">CAD, simulation and design sweep</span><p>A jumping, six-legged lunar rover concept for NASA’s 2027 competition. <a href="#hopper" data-open="hopper">See HOPPER</a>.</p></li>
+        <li><h3>I3 Simulations</h3><span class="when">Jun 2025 – May 2026</span><span class="what">CAD intern</span><p>I built CAD models and touch-feedback (haptic) prototypes for medical-training simulators and ran verification tests.</p></li>
+        <li><h3>The Bike Lane</h3><span class="when">Jun 2021 – Aug 2025</span><span class="what">Bike mechanic, intern then part-time staff</span><p>Built bikes from the frame up and ran the final safety inspection on every one.</p></li>
+        <li><h3>Ember Learning</h3><span class="when">Feb 2021 – 2022</span><span class="what">AI engineer and software intern</span><p>Wrote the LLM prompts behind the AP-tutor chatbots and built rubric-grading tests. The team won a Microsoft &amp; OpenAI grant and passed a $1M valuation.</p></li>
+        <li><h3>Purdue University</h3><span class="when">2026 – 2030</span><span class="what">B.S. Mechanical Engineering · Formula SAE</span><p>Also: Mathematics Scholar at the Central Virginia Governor’s School, and Presidential Volunteer Service Award (Silver).</p></li>
       </ul>
       <div class="links blk"><a class="btn primary" href="#contact" data-open="contact">Get in touch</a><a class="btn" href="Resume.pdf" target="_blank" rel="noopener">Résumé</a></div>
       </details>
@@ -471,11 +474,11 @@
   </section>
 
   <section class="stop" id="guitar" data-stop="guitar" data-label="Guitar" data-sub="Classical">
-    <figure class="still"><img src="img/stops/guitar.webp" alt="Guitar, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 11 on the drive</figcaption></figure>
+    <figure class="still"><img src="img/stops/guitar.webp" alt="Classical guitar and stool beside its roadside sign" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 11 on the drive</figcaption></figure>
     <article class="dest sec" id="p-guitar">
       <p class="k"><b>11</b> · Away from the bench</p>
       <h2>Classical guitar</h2>
-      <dl class="brief"><div><dt>Goal</dt><dd>Stay good at something that cannot be rushed.</dd></div><div><dt>What I did</dt><dd>I study classical guitar and work each piece up to performance.</dd></div><div><dt>Result</dt><dd>The habit of slow, deliberate practice carries straight back into the engineering.</dd></div></dl>
+      <dl class="brief"><div><dt>Goal</dt><dd>Stay good at something that cannot be rushed.</dd></div><div><dt>What I did</dt><dd>I study classical guitar and practice each piece to performance level.</dd></div><div><dt>Result</dt><dd>Slow, deliberate practice carries directly into my engineering work.</dd></div></dl>
       <ul class="creds blk">
         <li><span>Award</span><span><b>1st place</b>, Aguado competition</span></li>
         <li><span>Ensemble</span><span>Member, <b>All-Virginia Guitar Ensemble</b></span></li>
@@ -485,12 +488,12 @@
     </article>
   </section>
 
-  <section class="stop" id="contact" data-stop="contact" data-label="Contact" data-sub="End of the road">
-    <figure class="still"><img src="img/stops/contact.webp" alt="Contact, as it stands beside the road in the drive" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 12 on the drive</figcaption></figure>
+  <section class="stop" id="contact" data-stop="contact" data-label="Contact" data-sub="Email, links, and résumé">
+    <figure class="still"><img src="img/stops/contact.webp" alt="Contact sign standing beside the mountain road" loading="lazy" decoding="async" width="1600" height="1000" /><figcaption>Stop 12 on the drive</figcaption></figure>
     <article class="dest sec" id="p-contact">
       <p class="k"><b>12</b> · Contact</p>
-      <h2>Let’s open a door.</h2>
-      <p class="lead">Hiring an engineering intern for summer 2027, running a lab, or building something hard? I’d like to hear about it.</p>
+      <h2>Get in touch</h2>
+      <p class="lead">I study mechanical engineering at Purdue (robotics and ML) and am seeking a summer 2027 engineering internship. Email me anytime.</p>
       <div class="contact blk">
         <a href="mailto:niravsurabhi@gmail.com"><span class="lab">Email</span><span class="v">niravsurabhi@gmail.com</span></a>
         <a href="https://www.linkedin.com/in/niravss" target="_blank" rel="noopener"><span class="lab">LinkedIn</span><span class="v">/in/niravss</span></a>
@@ -501,24 +504,27 @@
     </article>
   </section>
 </main>
-<nav id="toc" aria-label="Projects"><a href="#armsim"><b>01</b><span>Arm sim</span></a><a href="#marschair"><b>02</b><span>MARSChair</span></a><a href="#hopper"><b>03</b><span>HOPPER</span></a><a href="#neurons"><b>04</b><span>Neuron steering</span></a><a href="#robotics"><b>05</b><span>FTC robotics</span></a><a href="#engine"><b>06</b><span>LEGO engine</span></a><a href="#research"><b>07</b><span>Vortex propulsion</span></a><a href="#software"><b>08</b><span>Software</span></a><a href="#more"><b>09</b><span>More projects</span></a><a href="#about"><b>10</b><span>About</span></a><a href="#guitar"><b>11</b><span>Guitar</span></a><a href="#contact"><b>12</b><span>Contact</span></a></nav>
+<nav id="toc" aria-label="Projects"><a href="#armsim"><b>01</b><span>Robot arm sim</span></a><a href="#marschair"><b>02</b><span>MARSChair</span></a><a href="#hopper"><b>03</b><span>HOPPER</span></a><a href="#neurons"><b>04</b><span>Neuron steering</span></a><a href="#robotics"><b>05</b><span>FTC robotics</span></a><a href="#engine"><b>06</b><span>LEGO engine</span></a><a href="#research"><b>07</b><span>Vortex propulsion</span></a><a href="#software"><b>08</b><span>Software</span></a><a href="#more"><b>09</b><span>More projects</span></a><a href="#about"><b>10</b><span>About</span></a><a href="#guitar"><b>11</b><span>Guitar</span></a><a href="#contact"><b>12</b><span>Contact</span></a></nav>
 <i id="progress" aria-hidden="true"></i>
 <div class="tail"></div>
 <footer class="foot">
+  <nav class="face ring" aria-label="Purdue Hackers webring navigation"><a class="key ico" href="https://ring.purduehackers.com/previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span class="sr">Previous</span></a><a class="key" href="https://ring.purduehackers.com/">Purdue Hackers webring</a><a class="key ico" href="https://ring.purduehackers.com/next"><span class="sr">Next</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a></nav>
   <p>Also: <a href="/blog">the blog</a>, written in my Notes app.</p>
+  <details class="credits"><summary>Credits</summary>
   <p>The car is “2012 Honda Civic Si Coupe” by <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener">Ddiaz Design</a> (CC BY-NC-SA 4.0), repainted white like mine. The sky, the asphalt and the rock are from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). The driver and the way he moves are from Microsoft’s <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Rocketbox</a> avatars (MIT). Sound credits are in <a href="drive/assets/audio/CREDITS.md">the audio folder</a>. Everything else is modeled in code.</p>
+  </details>
 </footer>
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Viewer">
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Viewer" tabindex="-1">
   <div class="lb-in">
     <div class="lb-media" id="lbMedia"></div>
     <div class="lb-bar"><div class="lb-cap" id="lbCap"></div><div style="display:flex;gap:8px"><span id="lbExtra"></span><button class="btn" id="lbX" type="button">Close ✕</button></div></div>
   </div>
 </div>
 
-<div id="loader" aria-hidden="true">
+<div id="loader" role="status" aria-label="Loading the 3D road">
   <div class="ld">
     <div class="inst cluster ldgauge">
-      <svg viewBox="0 0 200 200">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
       <defs><radialGradient id="lFace" cx="50%" cy="38%" r="66%"><stop offset="0" stop-color="#2b2e34"/><stop offset=".55" stop-color="#121317"/><stop offset="1" stop-color="#040506"/></radialGradient><radialGradient id="lHub" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#7b7f87"/><stop offset=".45" stop-color="#23252a"/><stop offset="1" stop-color="#060607"/></radialGradient><linearGradient id="lNdl" x1="0" x2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset=".5" stop-color="#ff4a1c"/><stop offset="1" stop-color="#a82405"/></linearGradient></defs>
       <circle cx="100" cy="100" r="100" fill="url(#lFace)"/>
       <circle class="lit" cx="100" cy="100" r="97.4"/>
@@ -530,7 +536,7 @@
     </svg>
     </div>
     <div class="face ldpanel"><div class="lcd"><b>Nirav Surabhi</b><small id="loadlabel">Warming up the car</small><div class="barl"><div id="loadbar"></div></div></div></div>
-    <button class="key" id="slow" type="button" onclick="pageOnly()">Taking a while? Read it as a page</button>
+    <div class="face ldkeys"><button class="key" id="slow" type="button">Skip the 3D road and read as a page</button><a class="key cv" href="Resume.pdf" target="_blank" rel="noopener">Résumé</a></div>
   </div>
 </div>
 
@@ -541,10 +547,12 @@ const $ = s => document.querySelector(s);
 // ------------------------------------------------------------------ lightbox (images, PDFs as page images, video)
 let lbReturnFocus;
 const lb = $('#lb'), lbMedia = $('#lbMedia'), lbCap = $('#lbCap'), lbExtra = $('#lbExtra');
-function lbOpen(html, cap, extra) { lbReturnFocus = document.activeElement; lbMedia.innerHTML = html; lbCap.innerHTML = cap || ''; lbExtra.innerHTML = extra || ''; lb.classList.add('open'); $('#lbX').focus(); }
+function lbOpen(html, cap, extra) { lbReturnFocus = document.activeElement; lbMedia.innerHTML = html; lbCap.innerHTML = cap || ''; lbExtra.innerHTML = extra || ''; lb.classList.add('open'); lb.setAttribute('aria-label', (lbCap.textContent || 'Viewer').trim()); $('#lbX').focus(); }
 function lbClose() { lb.classList.remove('open'); lbMedia.innerHTML = ''; if (lbReturnFocus) lbReturnFocus.focus({ preventScroll: true }); }
 $('#lbX').addEventListener('click', lbClose);
 lb.addEventListener('click', e => { if (e.target === lb) lbClose(); });
+// (Tab stays inside the viewer while it is open)
+lb.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = [...lb.querySelectorAll('a[href], button, video[controls]')].filter(x => x.offsetParent !== null); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } });
 addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) { e.stopImmediatePropagation(); lbClose(); } });
 document.addEventListener('click', e => {
   const im = e.target.closest('[data-lb]');
@@ -559,17 +567,17 @@ document.addEventListener('click', e => {
 
   var parts = [
     ['ftc-chassis', 'Chassis', 'Designed from scratch instead of a kit: a compact frame machined from 1/8″ aluminum, light without flexing under load.'],
-    ['ftc-bumper-v1', 'Bumper v1', 'One sculpted piece. Clean, but slow to mount and a pain to repair after a hard hit.'],
-    ['ftc-bumper-v2', 'Bumper v2', 'Wraparound geometry that swaps fast and shrugs off contact. Build, break, rebuild ran the whole season.'],
-    ['ftc-intake-ground', 'Intake, ground', 'Every roller chained to one motor: less weight, wiring, and current to budget.'],
-    ['ftc-intake-2dof', 'Intake, 2-DOF', 'A second axis of motion and TPU rollers grippy enough to hold a game piece without crushing it.'],
-    ['ftc-roller', 'Roller', 'Printed in two materials in one job: a rigid PLA core and a soft TPU skin.', 'ftc'],
-    ['ftc-slides', 'Linear slides', 'A motorized extension braced by unpowered cross slides, which kill the wobble at full reach.'],
-    ['ftc-slides-dual', 'Two-stage slides', 'A 180° servo pivot at the tip, so the intake reaches out and flips at the end of travel.'],
-    ['ftc-intake-ramp', 'Intake to ramp', 'One jointed assembly, so I could play the motion in CAD and catch collisions before cutting metal.'],
+    ['ftc-bumper-v1', 'Bumper v1', 'One sculpted piece: clean look, but slow to mount and hard to repair after heavy impacts.'],
+    ['ftc-bumper-v2', 'Bumper v2', 'Wraparound bumper that swaps fast and holds up to hits. Building, breaking, and rebuilding ran all season.'],
+    ['ftc-intake-ground', 'Ground intake', 'Every roller chained to one motor to cut weight, wiring, and electrical current draw.'],
+    ['ftc-intake-2dof', '2-DOF intake', 'Adds a second axis of motion with soft TPU rollers that grip a game piece without crushing it.'],
+    ['ftc-roller', 'Roller', '3D-printed in two materials at once: a rigid PLA core wrapped in a soft TPU skin.', 'ftc'],
+    ['ftc-slides', 'Linear slides', 'A motorized extension braced by unpowered cross slides to stop wobble at full reach.'],
+    ['ftc-slides-dual', 'Two-stage slides', 'Two-stage extension with a 180° servo pivot at the tip so the intake extends and flips out.'],
+    ['ftc-intake-ramp', 'Intake to ramp', 'One jointed CAD assembly so I could animate the motion and catch collisions before cutting metal.'],
     ['ftc-shooter', 'Turret shooter', 'A flywheel hood shooter on a full 360° turret that aims from anywhere without turning the robot.'],
-    ['ftc-semis', 'Semifinals', 'On the field before a semifinal at the Chesapeake championship.', 'photo'],
-    ['ftc-final', 'Final build', 'Every subsystem started as a part I modeled, printed or machined, then built.', 'photo']
+    ['ftc-semis', 'Semifinals', 'Robot on the field before a semifinal match at the Chesapeake championship.', 'photo'],
+    ['ftc-final', 'Final build', 'Every subsystem started as a part I modeled in CAD, printed or machined, and assembled.', 'photo']
   ];
   var log = document.getElementById('log');
   parts.forEach(function (p, i) {
@@ -611,12 +619,17 @@ document.addEventListener('click', e => {
     }); });
   });
   // no WebGL at all, or the 3D code can't load → the same page without the road
-  window.pageOnly = function () { document.body.classList.add('no3d'); var l = document.getElementById('loader'); l && l.remove(); };
+  window.pageOnly = function () { document.body.classList.add('no3d'); var l = document.getElementById('loader'); l && l.remove(); document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === 'page')); }); };
   var ok = false;
   try { var c = document.createElement('canvas'); var testGL = c.getContext('webgl2'); ok = !!testGL; var lose = testGL && testGL.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) {}
   if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) ok = false;
   if (!ok) document.body.classList.add('nogl');
-  if (!ok || /[?&](page\b|mode=page)/.test(location.search)) { pageOnly(); document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === 'page')); }); }
+  // (window.__page was set in the head: the page was asked for, or the device asks for reduced motion)
+  if (!ok || window.__page) pageOnly();
+  if (ok && window.__page === 'calm') { var note = document.querySelector('.calmnote'); if (note) note.hidden = false; }
+  // the skip link and the loader's key: the page, now, whether or not the road has finished loading
+  function toPage(e) { if (e) e.preventDefault(); var m = document.querySelector('#modes button[data-mode="page"]'); if (window.__drive && m) m.click(); else pageOnly(); var h = document.querySelector('.hero-in h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  document.querySelectorAll('[data-skip="page"], #slow').forEach(function (el) { el.addEventListener('click', toPage); });
   // the classic view: things arrive as they are scrolled to, the index knows where you are, a line across the top says how far
   if ('IntersectionObserver' in window) {
     document.body.classList.add('anim');
@@ -629,9 +642,9 @@ document.addEventListener('click', e => {
   addEventListener('scroll', function () { if (bar && document.body.classList.contains('no3d')) bar.style.transform = 'scaleX(' + Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) + ')'; }, { passive: true });
   document.querySelectorAll('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { var m = document.querySelector('#modes button[data-mode="' + b.dataset.goto + '"]'); if (m) m.click(); }); });
   // (if the road was never loaded, its two buttons load it)
-  document.querySelectorAll('#modes button').forEach(function (b) { b.addEventListener('click', function () { if (!window.__drive && b.dataset.mode !== 'page') location.href = location.pathname + (b.dataset.mode === 'free' ? '?mode=free' : ''); }); });
-  // and if the road is still loading after 15 s (a slow phone on a slow network), offer the page instead
-  setTimeout(function () { var l = document.getElementById('loader'); if (l && !document.body.classList.contains('ready')) l.classList.add('slow'); }, 15000);
+  document.querySelectorAll('#modes button').forEach(function (b) { b.addEventListener('click', function () { if (!window.__drive && b.dataset.mode !== 'page') location.href = location.pathname + (b.dataset.mode === 'free' ? '?mode=free' : window.__page === 'calm' ? '?mode=tour' : ''); else if (!window.__drive) pageOnly(); }); });
+  // and if the road is still loading after a couple of seconds (a slow phone on a slow network), offer the page and the résumé instead
+  setTimeout(function () { var l = document.getElementById('loader'); if (l && !document.body.classList.contains('ready')) l.classList.add('slow'); }, 2500);
 })();
 </script>
 <script defer src="wake.js"></script>

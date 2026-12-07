@@ -99,17 +99,17 @@ function skyDome(map, lowQuality) {
 
 // A green guide sign on two posts, like the ones that announce an exit.
 function guideSign(lines, sub) {
-  const W = 3.6, H = 1.5, c = document.createElement('canvas'); c.width = 1152; c.height = 480;
+  const W = 4.6, H = 1.92, c = document.createElement('canvas'); c.width = 1152; c.height = 480;   // (big enough to read from the car before it has passed)
   const g = c.getContext('2d'), rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
   g.fillStyle = '#0b5f37'; rr(0, 0, 1152, 480, 34); g.fill();
   g.strokeStyle = '#f2f4ef'; g.lineWidth = 9; rr(15, 15, 1122, 450, 24); g.stroke();
   g.fillStyle = '#f2f4ef'; g.textBaseline = 'alphabetic';
   g.font = '700 150px Archivo, Arial, sans-serif'; if ('fontStretch' in g) g.fontStretch = 'condensed';
   let size = 150; while (g.measureText(lines).width > 1040 && size > 70) { size -= 6; g.font = `700 ${size}px Archivo, Arial, sans-serif`; }
-  g.fillText(lines, 56, 230);
-  g.font = '500 66px Archivo, Arial, sans-serif'; if ('fontStretch' in g) g.fontStretch = 'normal';
-  let s2 = 66; while (g.measureText(sub).width > 900 && s2 > 40) { s2 -= 3; g.font = `500 ${s2}px Archivo, Arial, sans-serif`; }
-  g.fillText(sub, 58, 356);
+  g.fillText(lines, 56, 222);
+  g.font = '500 82px Archivo, Arial, sans-serif'; if ('fontStretch' in g) g.fontStretch = 'normal';
+  let s2 = 82; while (g.measureText(sub).width > 930 && s2 > 48) { s2 -= 2; g.font = `500 ${s2}px Archivo, Arial, sans-serif`; }
+  g.fillText(sub, 58, 364);
   // the arrow: up and to the right
   g.save(); g.translate(1050, 380); g.rotate(-Math.PI / 4); g.fillRect(-52, -9, 84, 18); g.beginPath(); g.moveTo(52, 0); g.lineTo(14, -34); g.lineTo(14, 34); g.closePath(); g.fill(); g.restore();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -118,7 +118,7 @@ function guideSign(lines, sub) {
   face.position.y = 2.1 + H / 2; group.add(face);
   const steel = new THREE.MeshStandardMaterial({ color: 0x7d8288, roughness: 0.7, metalness: 0.3 });
   const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.03), steel); back.position.set(0, 2.1 + H / 2, -0.02); group.add(back);
-  for (const x of [-1.1, 1.1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.1 + H + 0.6, 0.09), steel); p.position.set(x, (2.1 + H - 0.6) / 2, -0.08); p.castShadow = true; group.add(p); }
+  for (const x of [-1.45, 1.45]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.1 + H + 0.6, 0.09), steel); p.position.set(x, (2.1 + H - 0.6) / 2, -0.08); p.castShadow = true; group.add(p); }
   face.castShadow = back.castShadow = true;
   return group;
 }
@@ -133,7 +133,15 @@ export function buildWorld(scene, renderer, route, stops, { tier = 'high' } = {}
   const L = route.length;
 
   // ---------- sky, haze, sun, sea
-  out.sky = skyDome(loader.load(asset(hi && renderer.capabilities.maxTextureSize >= 8192 ? 'sky_8k.webp' : 'sky_4k.webp')), !hi); scene.add(out.sky);
+  out.sky = skyDome(loader.load(asset('sky_4k.webp')), !hi); scene.add(out.sky);
+  // The sharper photograph is three times the download and a long decode, so it is not waited for: the road comes up
+  // under the smaller one, and this is called once it is on screen.
+  out.sharpen = () => {
+    if (!hi || renderer.capabilities.maxTextureSize < 8192) return;
+    const l = textureLoader(renderer), was = out.sky.material.uniforms.map.value, t = l.load(asset('sky_8k.webp'));
+    for (const k of ['colorSpace', 'wrapS', 'minFilter', 'generateMipmaps', 'anisotropy']) t[k] = was[k];
+    Promise.all(l.pending).then(() => { if (t.image) { out.sky.material.uniforms.map.value = t; was.dispose(); } });
+  };
   scene.fog = new THREE.FogExp2(HAZE, 0.0001);
   const sun = new THREE.DirectionalLight(SUN_COLOR, 5.2);
   sun.castShadow = true; sun.shadow.mapSize.set(hi ? 2048 : 1536, hi ? 2048 : 1536); sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2.2;
@@ -311,7 +319,7 @@ export function buildWorld(scene, renderer, route, stops, { tier = 'high' } = {}
   out.signs = [];
   for (const st of stops) {
     if (!st.sign) continue;
-    const s = st.s - 52, a = route.at(s, P), sign = guideSign(`${st.n ? st.n + '  ' : ''}${st.label}`, st.sub || '');
+    const s = st.s - 38, a = route.at(s, P), sign = guideSign(`${st.n ? st.n + '  ' : ''}${st.label}`, st.sub || '');
     tmp.copy(a.p).addScaledVector(a.r, shoulderAt(s) + 1.0); sign.position.set(tmp.x, a.p.y - 0.6, tmp.z); sign.rotation.y = a.heading + Math.PI - 0.12;
     group.add(sign); out.signs.push(sign);
   }
