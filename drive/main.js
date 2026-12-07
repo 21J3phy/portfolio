@@ -275,8 +275,9 @@ function powertrain(dt) {
 function poseCar(dt, ds, lane, yaw, steer) {
   const a = route.at(drive.s, P); drive.lane = lane;
   car.position.copy(a.p).addScaledVector(a.r, lane); car.position.y = a.p.y - Math.min(lane, world.shoulderAt(drive.s)) * 0.018;
-  drive.pitch = lerp(drive.pitch, -Math.atan(a.grade) + clamp(drive.a, -15, 9) * -0.0042, 1 - Math.exp(-dt * 6));
-  drive.roll = lerp(drive.roll, clamp(Math.min(drive.v * drive.v, 3400) * a.curvature, -6, 6) * 0.006, 1 - Math.exp(-dt * 5));
+  const hill = Math.atan(a.grade), cy = Math.cos(yaw), sy = Math.sin(yaw);   // (turned across the road, the hill tips it sideways instead)
+  drive.pitch = lerp(drive.pitch, -hill * cy + clamp(drive.a, -15, 9) * -0.0042, 1 - Math.exp(-dt * 6));
+  drive.roll = lerp(drive.roll, clamp(Math.min(drive.v * drive.v, 3400) * a.curvature, -6, 6) * 0.006 * cy + hill * sy, 1 - Math.exp(-dt * 5));
   car.rotation.set(drive.pitch, a.heading - yaw, drive.roll, 'YXZ');
   drive.wheel += ds / wheelR; for (const w of wheels) w.rotation.x = drive.wheel;
   drive.steer = lerp(drive.steer, steer, 1 - Math.exp(-dt * 8)); for (const st of steers) st.rotation.y = drive.steer;
@@ -306,14 +307,18 @@ function stepFree(dt) {
   const a = route.at(drive.s, P), ds = drive.v * Math.cos(free.yaw) * dt;
   // (its angle is kept relative to the road, so left alone it follows the bends and straightens up; steering moves it across)
   free.yaw += drive.v / wheelbase * Math.tan(free.steer) * dt;
-  if (!turn) free.yaw *= Math.exp(-dt * 2.2 * Math.min(1, Math.abs(drive.v) / 5));
-  free.yaw = clamp(free.yaw, -1.1, 1.1);
-  let lane = drive.lane + drive.v * Math.sin(free.yaw) * dt; const lo = -(ROAD.half - 1.0), hi = world.shoulderAt(drive.s) - 1.15;
-  if (lane < lo || lane > hi) { lane = clamp(lane, lo, hi); free.yaw *= Math.exp(-dt * 8); drive.v *= Math.exp(-dt * 1.2); }   // the rock wall and the guardrail
+  free.yaw = Math.atan2(Math.sin(free.yaw), Math.cos(free.yaw));   // (it can be turned all the way round, to face back down the road)
+  const along = Math.abs(free.yaw) > Math.PI / 2 ? Math.sign(free.yaw) * Math.PI : 0;   // whichever way along the road it is nearer to facing
+  if (!turn) free.yaw = along + (free.yaw - along) * Math.exp(-dt * 2.2 * Math.min(1, Math.abs(drive.v) / 5));
+  // the rock wall and the guardrail. The room the car needs grows as it turns across the road (half its width, then
+  // half its length), so its nose stops at them; a turn held against one carries on round, slowly.
+  const cy = Math.abs(Math.cos(free.yaw)), sy = Math.abs(Math.sin(free.yaw));
+  let lane = drive.lane + drive.v * Math.sin(free.yaw) * dt; const lo = -(ROAD.half - 1.0 * cy - 2.45 * sy), hi = world.shoulderAt(drive.s) - 1.15 * cy - 2.5 * sy;
+  if (lane < lo || lane > hi) { lane = clamp(lane, lo, hi); if (!turn) free.yaw = along + (free.yaw - along) * Math.exp(-dt * 8); drive.v *= Math.exp(-dt * (1.2 + 3 * sy)); }
   drive.s = clamp(drive.s + ds, 6, route.length - 12); if (drive.s <= 6 || drive.s >= route.length - 12) drive.v *= Math.exp(-dt * 6);
-  drive.trip += Math.abs(ds);
-  poseCar(dt, ds, lane, free.yaw, free.steer);
-  drive.view = turnTo(drive.view ?? a.heading, a.heading - free.yaw * 0.85, 1 - Math.exp(-dt * 3.5));   // the camera swings in behind it
+  drive.trip += Math.abs(drive.v * dt);
+  poseCar(dt, drive.v * dt, lane, free.yaw, free.steer);
+  drive.view = turnTo(drive.view ?? a.heading, a.heading - free.yaw + 0.15 * Math.sin(free.yaw), 1 - Math.exp(-dt * 3.5));   // the camera swings in behind it, whichever way it faces
   const near = man.on && man.phase === 'walk' && Math.hypot(man.pos.x - man.door.x, man.pos.z - man.door.z) < 2.3;
   show('freebtn', !person ? '' : !man.on ? (Math.abs(drive.v) < 0.3 ? T['free.out'] : '') : near ? T['free.in'] : '', t => { const b = $('#outBtn'); if (b) { b.hidden = !t; b.firstChild.textContent = t + ' '; } });
   man.near = near;
@@ -797,7 +802,9 @@ function updateDash() {
   show('gear', drive.gear === 0 ? (seq.st || man.on ? 'P' : 'N') : drive.gear < 0 ? 'R' : String(drive.gear), t => { if (dash.gear) dash.gear.textContent = t; });
   show('rpm', Math.round(151 * (1 - rpm) * 2) / 2, o => { if (dash.rpm) dash.rpm.style.strokeDashoffset = String(o); });
   show('brake', drive.brake > 0.5, on => dash.brake?.classList.toggle('on', on));
-  const nxt = stops.find(st => st.s - PARK > drive.s + 1.5);
+  // free driving, turned round: the next stop is the one back down the road (below the first there is none, and it stays the first)
+  const back = mode === 'free' && Math.abs(free.yaw) > Math.PI / 2 ? stops.findLast(st => st.i && st.s - PARK < drive.s - 1.5) : null;
+  const nxt = back || stops.find(st => st.s - PARK > drive.s + 1.5);
   // parked at a stop the display names that stop (it used to name the next one, 490 ft off, while he stood at this one)
   const [ns, nd] = nearestStop(drive.s), here = ns.i && nd < 2 && v < 0.6 ? ns : null;
   show('here', here ? here.i : 0, i => {
@@ -806,19 +813,19 @@ function updateDash() {
     if (i) announce(say('say.arrive', { n: i, total: stops.length - 1, label: here.label, sub: here.sub })); else if (nxt && v > 0.6 && intro.k >= 1) announce(say('say.road', { n: nxt.i, label: nxt.label }), 1500);
   });
   show('next', here ? `${here.n} ${here.label}` : nxt ? `${nxt.n} ${nxt.label}` : T['dash.arrived'], t => { if (dash.next) dash.next.textContent = t; });
-  const m = nxt ? nxt.s - PARK - drive.s : 0, ft = m * 3.28084;
+  const m = nxt ? Math.abs(nxt.s - PARK - drive.s) : 0, ft = m * 3.28084;
   show('dist', here ? T['map.parked'] || '' : nxt ? (ft > 950 ? (m / 1609.34).toFixed(2) + ' mi' : Math.round(ft / 10) * 10 + ' ft') : '', t => { if (dash.dist) dash.dist.textContent = t; });
   show('trip', (drive.trip / 1609.34).toFixed(2) + ' mi', t => { if (dash.trip) dash.trip.textContent = t; });
   show('alt', Math.round((route.at(drive.s, Q).p.y + 235) * 3.28084), n => { if (dash.alt) dash.alt.textContent = n.toLocaleString() + ' ft'; });
   // the map: hidden while the opening plays and while a write-up is open over its corner
   const end = stops.at(-1).s - PARK, left = Math.max(0, end - drive.s);
   show('togo', (left / 1609.34).toFixed(2) + ' mi', t => { if (dash.togo) dash.togo.textContent = t; });
-  show('stopn', (here ? here.i : nxt ? nxt.i - 1 : stops.length - 1) + ' / ' + (stops.length - 1), t => { if (dash.stopn) dash.stopn.textContent = t; });
+  show('stopn', (here ? here.i : back ? back.i : nxt ? nxt.i - 1 : stops.length - 1) + ' / ' + (stops.length - 1), t => { if (dash.stopn) dash.stopn.textContent = t; });
   if (dash.map) {
     const covered = intro.k < 0.6 || !!panel.open;
     show('maphide', covered, on => dash.map.classList.toggle('hide', on));
     show('dashhide', intro.k < 0.6, on => dash.el?.classList.toggle('hide', on));
-    if (!covered) minimap?.draw(drive.s, route.at(drive.s, Q).heading, nxt ? nxt.i : -1);
+    if (!covered) minimap?.draw(drive.s, mode === 'free' ? car.rotation.y : route.at(drive.s, Q).heading, nxt ? nxt.i : -1);
   }
 }
 

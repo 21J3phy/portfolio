@@ -10,7 +10,9 @@ There are three ways to see it, switched by the control at the top (`setMode` in
 - **Tour** (the default): scrolling runs the film described below.
 - **Free drive** (`?mode=free`): the same road with the keys driving the car: W/S or ↑/↓, A/D or ←/→, space to
   brake; on a touch screen, on-screen buttons. It is a car on a ribbon (`stepFree`): a speed, an angle to the road
-  and a place across it; left alone it follows the bends, and the rock wall and the guardrail are walls. Stopped
+  and a place across it; left alone it follows the bends, and the rock wall and the guardrail are walls. It can
+  be turned right round and driven back down the road; the map, the camera and the next stop follow the way it
+  faces. Stopped
   anywhere, E gets the driver out, and then **you walk him yourself** (`stepMan`): W/A/S/D relative to where the
   camera looks, Shift to run, C to crouch (near an exhibit that brings the close view of it, and the mouse goes
   round it). A click gives the mouse to the camera (Escape takes it back); with it, a click reads the sign in the
