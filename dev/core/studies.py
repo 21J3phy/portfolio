@@ -269,6 +269,11 @@ BUILDERS = {'marschair':marschair,'tujora':tujora,'absolute-zero':absolute_zero,
             'hopper':hopper,'so-101':stereo,'vortex':vortex}
 
 
+def website_link(project):
+    domain = escape(project.get('website', ''))
+    return f'<a class="text-link" href="https://{domain}/">Visit {domain} ↗</a>' if domain else ''
+
+
 def render(page, work):
     for key, build in BUILDERS.items():
         project = work[key]
@@ -282,7 +287,7 @@ def render(page, work):
         body = f'''<article class="study">
         <div class="back"><a href="/projects/#{key}">← Projects</a> <span>{project['name']}</span></div>
         <div class="lead"><h1>{escape(story['title'])}</h1><div>
-        <div class="role">{escape(project['role'])}</div><p>{escape(project['lead'])}</p>{progress}</div></div>
+        <div class="role">{escape(project['role'])}{' · ' + website_link(project) if project.get('website') else ''}</div><p>{escape(project['lead'])}</p>{progress}</div></div>
         {build(story['parts'])}
         <a class="following" href="/work/{following}/"><span>Next project</span><strong>{work[following]['name']} ↗</strong></a>
         </article>'''

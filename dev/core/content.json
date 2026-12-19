@@ -15,6 +15,7 @@
     },
     "tujora": {
       "name": "Tujora",
+      "website": "tujora.com",
       "role": "Co-founder and COO · Surgical robotics",
       "short": "We’ve spoken with teams at 30+ hospitals. Two robot makers have agreed to pilot Bark, our surgical robotics benchmark.",
       "lead": "I co-founded Tujora to help hospitals compare surgical robots. I built Bark’s simulation tests in MuJoCo and wrote the software that turns each run into a report.",

@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 data = json.loads((HERE / 'content.json').read_text())
 work = data['work']
+tujora_link = f'<a href="https://{work["tujora"]["website"]}/">Tujora</a>'
 email = 'niravsurabhi@gmail.com'
 github = 'https://github.com/21J3phy'
 linkedin = 'https://www.linkedin.com/in/niravss'
@@ -143,7 +144,7 @@ def page(key, title, description, body):
 
 
 def home():
-    intro = data['intro'].replace('Tujora', '<a href="/work/tujora/">Tujora</a>').replace('MARS Lab', '<a href="/work/marschair/">MARS Lab</a>')
+    intro = data['intro'].replace('Tujora', tujora_link).replace('MARS Lab', '<a href="/work/marschair/">MARS Lab</a>')
     features = ''
     for k in ('absolute-zero', 'tujora', 'hopper'):
         w = work[k]
@@ -186,7 +187,7 @@ def projects():
 <a href="#software">Software</a><a href="#experiments">Experiments</a></nav>
 <section id="robotics"><h2>Robotics and hardware</h2>'''
     for k, w in work.items():
-        action = film(k, actions[k]) if k in actions else ''
+        action = film(k, actions[k]) if k in actions else studies.website_link(w)
         if k == 'vortex':
             action = '<a class="text-link" href="/paper.pdf">Read the paper (PDF) ↗</a>'
         progress = f'<p>{escape(w["short"])}</p>' if w.get('progress') else ''
@@ -224,7 +225,7 @@ def writing():
 
 def personal():
     first, second, last = data['bio']
-    second = escape(second).replace('Tujora', '<a href="/work/tujora/">Tujora</a>')
+    second = escape(second).replace('Tujora', tujora_link).replace('Bark', '<a href="/work/tujora/">Bark</a>')
     page('about','About',first,f'''
 <section class="bio">
   <div><h1>About me</h1><p>{first}</p><p>{second}</p>
