@@ -39,6 +39,8 @@ header {border-bottom:1px solid var(--line);min-height:74px;font-size:15px;font-
 header a, footer a, nav a {padding-block:12px}
 .wordmark {gap:12px;font-weight:630;font-size:18px;letter-spacing:-.04em}
 footer {border-top:1px solid var(--line);padding-block:26px;font-size:15px}
+footer nav {width:100%;gap:12px}
+footer nav a[aria-label] {padding-inline:6px}
 footer, footer div, .actions, .jump-list {flex-wrap:wrap}
 h1,h2 {font:400 clamp(38px,3.45vw,64px)/1 var(--display);letter-spacing:-.05em;text-wrap:balance}
 h1 {font-size:clamp(78px,8vw,152px);line-height:.92;margin-left:-.043em}

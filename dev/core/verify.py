@@ -19,6 +19,7 @@ class Document(HTMLParser):
         self.ids = set()
         self.meta = {}
         self.links = []
+        self.anchors = set()
         self.tags = []
         self.feed(path.read_text())
         self.close()
@@ -26,6 +27,8 @@ class Document(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.tags.append(tag)
+        if tag == 'a':
+            self.anchors.add(a.get('href'))
         if 'id' in a:
             assert a['id'] not in self.ids, (self.path, a['id'])
             self.ids.add(a['id'])
@@ -54,6 +57,9 @@ def check_pages():
     assert routes == {'', '/blog', '/about', '/writing', '/projects', '/contact'} | {
         '/work/'+name for name in json.loads((ROOT/'dev/core/content.json').read_text())['work']}
     pages = {route: Document(ROOT/route.lstrip('/')/'index.html') for route in routes}
+    for suffix in ('prev', '', 'next'):
+        href = 'https://ring.purduehackers.com/' + suffix
+        assert href in pages[''].anchors, f'Missing webring link {href}'
     for route, doc in pages.items():
         m = doc.meta
         assert m['canonical'] == m['og:url'] and m['canonical'] in urls, route

@@ -86,6 +86,12 @@ def page(key, title, description, body):
     for dest, label in [('projects', 'Projects'), ('about', 'About'), ('writing', 'Writing'), ('contact', 'Contact')]:
         current = ' aria-current="page"' if key == dest else (' aria-current="location"' if case and dest == 'projects' else '')
         links.append(f'<a href="/{dest}/"{current}>{label}</a>')
+    webring = '''
+  <nav aria-label="Purdue Hackers webring">
+    <a href="https://ring.purduehackers.com/prev" aria-label="Previous site">←</a>
+    <a href="https://ring.purduehackers.com/">Purdue Hackers webring</a>
+    <a href="https://ring.purduehackers.com/next" aria-label="Next site">→</a>
+  </nav>''' if key == 'home' else ''
     dialog = '''
 <dialog id="stage" aria-labelledby="film-title" aria-describedby="film-description">
   <div><form method="dialog"><h2 id="film-title"></h2><button autofocus aria-label="Close video">×</button></form>
@@ -136,7 +142,7 @@ def page(key, title, description, body):
 </main>
 <footer id="contact">
   {mail}
-  <div><a href="/original.html?mode=tour">Driving tour</a>{socials} {resume} <a href="/contact/">Contact</a></div>
+  <div><a href="/original.html?mode=tour">Driving tour</a>{socials} {resume} <a href="/contact/">Contact</a></div>{webring}
 </footer>{dialog}
 </body>
 </html>
