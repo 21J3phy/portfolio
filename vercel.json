@@ -1,5 +1,13 @@
 {
-  "rewrites": [{ "source": "/blog", "destination": "/blog/index.html" }],
+  "redirects": [{ "source": "/playground/drive", "destination": "/original.html", "permanent": false }],
+  "rewrites": [
+    { "source": "/work/:project", "destination": "/work/:project/index.html" },
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/projects", "destination": "/projects/index.html" },
+    { "source": "/about", "destination": "/about/index.html" },
+    { "source": "/writing", "destination": "/writing/index.html" },
+    { "source": "/contact", "destination": "/contact/index.html" }
+  ],
   "headers": [
     {
       "source": "/vendor/(.*)",

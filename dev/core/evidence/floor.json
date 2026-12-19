@@ -1,0 +1,502 @@
+[
+  {
+    "seed": 0,
+    "floor": "hard",
+    "table_error_mm": 2.1589
+  },
+  {
+    "seed": 1,
+    "floor": "carpet",
+    "table_error_mm": 1.56944
+  },
+  {
+    "seed": 2,
+    "floor": "hard",
+    "table_error_mm": 2.09327
+  },
+  {
+    "seed": 3,
+    "floor": "carpet",
+    "table_error_mm": 2.5282
+  },
+  {
+    "seed": 4,
+    "floor": "hard",
+    "table_error_mm": 0.19065
+  },
+  {
+    "seed": 5,
+    "floor": "carpet",
+    "table_error_mm": 2.07706
+  },
+  {
+    "seed": 6,
+    "floor": "hard",
+    "table_error_mm": 1.08949
+  },
+  {
+    "seed": 7,
+    "floor": "carpet",
+    "table_error_mm": 2.46501
+  },
+  {
+    "seed": 8,
+    "floor": "hard",
+    "table_error_mm": 1.95991
+  },
+  {
+    "seed": 9,
+    "floor": "carpet",
+    "table_error_mm": 2.02037
+  },
+  {
+    "seed": 10,
+    "floor": "hard",
+    "table_error_mm": 1.70985
+  },
+  {
+    "seed": 11,
+    "floor": "carpet",
+    "table_error_mm": 1.77321
+  },
+  {
+    "seed": 12,
+    "floor": "hard",
+    "table_error_mm": 1.17371
+  },
+  {
+    "seed": 13,
+    "floor": "carpet",
+    "table_error_mm": 2.35015
+  },
+  {
+    "seed": 14,
+    "floor": "hard",
+    "table_error_mm": 0.63091
+  },
+  {
+    "seed": 15,
+    "floor": "carpet",
+    "table_error_mm": 1.75037
+  },
+  {
+    "seed": 16,
+    "floor": "hard",
+    "table_error_mm": 2.53651
+  },
+  {
+    "seed": 17,
+    "floor": "carpet",
+    "table_error_mm": 1.77339
+  },
+  {
+    "seed": 18,
+    "floor": "hard",
+    "table_error_mm": 0.82814
+  },
+  {
+    "seed": 19,
+    "floor": "carpet",
+    "table_error_mm": 1.63455
+  },
+  {
+    "seed": 20,
+    "floor": "hard",
+    "table_error_mm": 1.97325
+  },
+  {
+    "seed": 21,
+    "floor": "carpet",
+    "table_error_mm": 1.92143
+  },
+  {
+    "seed": 22,
+    "floor": "hard",
+    "table_error_mm": 0.59744
+  },
+  {
+    "seed": 23,
+    "floor": "carpet",
+    "table_error_mm": 1.53709
+  },
+  {
+    "seed": 24,
+    "floor": "hard",
+    "table_error_mm": 1.42959
+  },
+  {
+    "seed": 25,
+    "floor": "carpet",
+    "table_error_mm": 2.52378
+  },
+  {
+    "seed": 26,
+    "floor": "hard",
+    "table_error_mm": 2.96179
+  },
+  {
+    "seed": 27,
+    "floor": "carpet",
+    "table_error_mm": 1.54439
+  },
+  {
+    "seed": 28,
+    "floor": "hard",
+    "table_error_mm": 0.13783
+  },
+  {
+    "seed": 29,
+    "floor": "carpet",
+    "table_error_mm": 1.58442
+  },
+  {
+    "seed": 30,
+    "floor": "hard",
+    "table_error_mm": 1.31197
+  },
+  {
+    "seed": 31,
+    "floor": "carpet",
+    "table_error_mm": 1.34523
+  },
+  {
+    "seed": 32,
+    "floor": "hard",
+    "table_error_mm": 2.43193
+  },
+  {
+    "seed": 33,
+    "floor": "carpet",
+    "table_error_mm": 2.29411
+  },
+  {
+    "seed": 34,
+    "floor": "hard",
+    "table_error_mm": 0.95676
+  },
+  {
+    "seed": 35,
+    "floor": "carpet",
+    "table_error_mm": 2.44441
+  },
+  {
+    "seed": 36,
+    "floor": "hard",
+    "table_error_mm": 1.01167
+  },
+  {
+    "seed": 37,
+    "floor": "carpet",
+    "table_error_mm": 1.94738
+  },
+  {
+    "seed": 38,
+    "floor": "hard",
+    "table_error_mm": 1.01176
+  },
+  {
+    "seed": 39,
+    "floor": "carpet",
+    "table_error_mm": 2.14744
+  },
+  {
+    "seed": 40,
+    "floor": "hard",
+    "table_error_mm": 1.66557
+  },
+  {
+    "seed": 41,
+    "floor": "carpet",
+    "table_error_mm": 3.48137
+  },
+  {
+    "seed": 42,
+    "floor": "hard",
+    "table_error_mm": 0.26734
+  },
+  {
+    "seed": 43,
+    "floor": "carpet",
+    "table_error_mm": 1.02806
+  },
+  {
+    "seed": 44,
+    "floor": "hard",
+    "table_error_mm": 1.54285
+  },
+  {
+    "seed": 45,
+    "floor": "carpet",
+    "table_error_mm": 1.73302
+  },
+  {
+    "seed": 46,
+    "floor": "hard",
+    "table_error_mm": 1.40463
+  },
+  {
+    "seed": 47,
+    "floor": "carpet",
+    "table_error_mm": 1.34551
+  },
+  {
+    "seed": 48,
+    "floor": "hard",
+    "table_error_mm": 1.39644
+  },
+  {
+    "seed": 49,
+    "floor": "carpet",
+    "table_error_mm": 2.67783
+  },
+  {
+    "seed": 50,
+    "floor": "hard",
+    "table_error_mm": 1.0936
+  },
+  {
+    "seed": 51,
+    "floor": "carpet",
+    "table_error_mm": 1.85946
+  },
+  {
+    "seed": 52,
+    "floor": "hard",
+    "table_error_mm": 1.86032
+  },
+  {
+    "seed": 53,
+    "floor": "carpet",
+    "table_error_mm": 2.4958
+  },
+  {
+    "seed": 54,
+    "floor": "hard",
+    "table_error_mm": 0.83959
+  },
+  {
+    "seed": 55,
+    "floor": "carpet",
+    "table_error_mm": 1.94639
+  },
+  {
+    "seed": 56,
+    "floor": "hard",
+    "table_error_mm": 0.57339
+  },
+  {
+    "seed": 57,
+    "floor": "carpet",
+    "table_error_mm": 2.49867
+  },
+  {
+    "seed": 58,
+    "floor": "hard",
+    "table_error_mm": 0.35339
+  },
+  {
+    "seed": 59,
+    "floor": "carpet",
+    "table_error_mm": 2.13922
+  },
+  {
+    "seed": 60,
+    "floor": "hard",
+    "table_error_mm": 1.56774
+  },
+  {
+    "seed": 61,
+    "floor": "carpet",
+    "table_error_mm": 1.32634
+  },
+  {
+    "seed": 62,
+    "floor": "hard",
+    "table_error_mm": 1.1228
+  },
+  {
+    "seed": 63,
+    "floor": "carpet",
+    "table_error_mm": 1.88678
+  },
+  {
+    "seed": 64,
+    "floor": "hard",
+    "table_error_mm": 1.05853
+  },
+  {
+    "seed": 65,
+    "floor": "carpet",
+    "table_error_mm": 1.82082
+  },
+  {
+    "seed": 66,
+    "floor": "hard",
+    "table_error_mm": 0.61487
+  },
+  {
+    "seed": 67,
+    "floor": "carpet",
+    "table_error_mm": 1.54222
+  },
+  {
+    "seed": 68,
+    "floor": "hard",
+    "table_error_mm": 0.59531
+  },
+  {
+    "seed": 69,
+    "floor": "carpet",
+    "table_error_mm": 2.53681
+  },
+  {
+    "seed": 70,
+    "floor": "hard",
+    "table_error_mm": 0.89916
+  },
+  {
+    "seed": 71,
+    "floor": "carpet",
+    "table_error_mm": 2.29716
+  },
+  {
+    "seed": 72,
+    "floor": "hard",
+    "table_error_mm": 2.14101
+  },
+  {
+    "seed": 73,
+    "floor": "carpet",
+    "table_error_mm": 1.76606
+  },
+  {
+    "seed": 74,
+    "floor": "hard",
+    "table_error_mm": 0.51172
+  },
+  {
+    "seed": 75,
+    "floor": "carpet",
+    "table_error_mm": 1.67029
+  },
+  {
+    "seed": 76,
+    "floor": "hard",
+    "table_error_mm": 0.96817
+  },
+  {
+    "seed": 77,
+    "floor": "carpet",
+    "table_error_mm": 2.68179
+  },
+  {
+    "seed": 78,
+    "floor": "hard",
+    "table_error_mm": 1.93306
+  },
+  {
+    "seed": 79,
+    "floor": "carpet",
+    "table_error_mm": 1.69405
+  },
+  {
+    "seed": 80,
+    "floor": "hard",
+    "table_error_mm": 1.2818
+  },
+  {
+    "seed": 81,
+    "floor": "carpet",
+    "table_error_mm": 2.33785
+  },
+  {
+    "seed": 82,
+    "floor": "hard",
+    "table_error_mm": 1.04322
+  },
+  {
+    "seed": 83,
+    "floor": "carpet",
+    "table_error_mm": 2.11019
+  },
+  {
+    "seed": 84,
+    "floor": "hard",
+    "table_error_mm": 1.40193
+  },
+  {
+    "seed": 85,
+    "floor": "carpet",
+    "table_error_mm": 2.27234
+  },
+  {
+    "seed": 86,
+    "floor": "hard",
+    "table_error_mm": 1.20103
+  },
+  {
+    "seed": 87,
+    "floor": "carpet",
+    "table_error_mm": 2.8063
+  },
+  {
+    "seed": 88,
+    "floor": "hard",
+    "table_error_mm": 0.67931
+  },
+  {
+    "seed": 89,
+    "floor": "carpet",
+    "table_error_mm": 2.183
+  },
+  {
+    "seed": 90,
+    "floor": "hard",
+    "table_error_mm": 1.62903
+  },
+  {
+    "seed": 91,
+    "floor": "carpet",
+    "table_error_mm": 1.95664
+  },
+  {
+    "seed": 92,
+    "floor": "hard",
+    "table_error_mm": 1.69083
+  },
+  {
+    "seed": 93,
+    "floor": "carpet",
+    "table_error_mm": 2.74508
+  },
+  {
+    "seed": 94,
+    "floor": "hard",
+    "table_error_mm": 1.16526
+  },
+  {
+    "seed": 95,
+    "floor": "carpet",
+    "table_error_mm": 2.70959
+  },
+  {
+    "seed": 96,
+    "floor": "hard",
+    "table_error_mm": 1.15632
+  },
+  {
+    "seed": 97,
+    "floor": "carpet",
+    "table_error_mm": 2.0937
+  },
+  {
+    "seed": 98,
+    "floor": "hard",
+    "table_error_mm": 0.98563
+  },
+  {
+    "seed": 99,
+    "floor": "carpet",
+    "table_error_mm": 1.02814
+  }
+]

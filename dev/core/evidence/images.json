@@ -1,0 +1,287 @@
+{
+  "so101": [
+    1280,
+    720,
+    {
+      "640": "/core/studies/so101-640.webp",
+      "1200": "/core/studies/so101-1200.webp"
+    }
+  ],
+  "marschair-exploded": [
+    2160,
+    1620,
+    {
+      "640": "/core/studies/marschair-exploded-640.webp",
+      "1200": "/core/studies/marschair-exploded-1200.webp"
+    }
+  ],
+  "fork": [
+    2160,
+    1620,
+    {
+      "640": "/core/studies/fork-640.webp",
+      "1200": "/core/studies/fork-1200.webp"
+    }
+  ],
+  "tongue-section": [
+    2160,
+    1620,
+    {
+      "640": "/core/studies/tongue-section-640.webp",
+      "1200": "/core/studies/tongue-section-1200.webp"
+    }
+  ],
+  "marschair-rows": [
+    1280,
+    720,
+    {
+      "640": "/core/studies/marschair-rows-640.webp",
+      "1200": "/core/studies/marschair-rows-1200.webp"
+    }
+  ],
+  "hopper-walking": [
+    2160,
+    1620,
+    {
+      "640": "/core/studies/hopper-walking-640.webp",
+      "1200": "/core/studies/hopper-walking-1200.webp"
+    }
+  ],
+  "hopper-top": [
+    2160,
+    1620,
+    {
+      "640": "/core/studies/hopper-top-640.webp",
+      "1200": "/core/studies/hopper-top-1200.webp"
+    }
+  ],
+  "hopper-jump_posture": [
+    2160,
+    1620,
+    {
+      "640": "/core/studies/hopper-jump_posture-640.webp",
+      "1200": "/core/studies/hopper-jump_posture-1200.webp"
+    }
+  ],
+  "hopper-stowed": [
+    2160,
+    1620,
+    {
+      "640": "/core/studies/hopper-stowed-640.webp",
+      "1200": "/core/studies/hopper-stowed-1200.webp"
+    }
+  ],
+  "hopper-jump": [
+    1280,
+    720,
+    {
+      "640": "/core/studies/hopper-jump-640.webp",
+      "1200": "/core/studies/hopper-jump-1200.webp"
+    }
+  ],
+  "hopper-drawing-top": [
+    1460,
+    1287,
+    {
+      "640": "/core/studies/hopper-drawing-top-640.webp",
+      "1200": "/core/studies/hopper-drawing-top-1200.webp"
+    }
+  ],
+  "hopper-drawing-side": [
+    1460,
+    1193,
+    {
+      "640": "/core/studies/hopper-drawing-side-640.webp",
+      "1200": "/core/studies/hopper-drawing-side-1200.webp"
+    }
+  ],
+  "vortex-rig": [
+    1058,
+    490,
+    {
+      "640": "/core/media/vortex-rig-640.webp",
+      "1058": "/core/studies/vortex-rig-1058.webp"
+    }
+  ],
+  "ftc-semis": [
+    1200,
+    800,
+    {
+      "640": "/core/studies/ftc-semis-640.webp",
+      "1200": "/core/studies/ftc-semis-1200.webp"
+    }
+  ],
+  "ftc-bumper-v1": [
+    1200,
+    1067,
+    {
+      "640": "/core/studies/ftc-bumper-v1-640.webp",
+      "1200": "/core/studies/ftc-bumper-v1-1200.webp"
+    }
+  ],
+  "ftc-bumper-v2": [
+    1200,
+    944,
+    {
+      "640": "/core/studies/ftc-bumper-v2-640.webp",
+      "1200": "/core/studies/ftc-bumper-v2-1200.webp"
+    }
+  ],
+  "ftc-chassis": [
+    1179,
+    1200,
+    {
+      "640": "/core/studies/ftc-chassis-640.webp",
+      "1179": "/core/studies/ftc-chassis-1179.webp"
+    }
+  ],
+  "ftc-roller": [
+    786,
+    1200,
+    {
+      "640": "/core/studies/ftc-roller-640.webp",
+      "786": "/core/studies/ftc-roller-786.webp"
+    }
+  ],
+  "ftc-intake-ground": [
+    1200,
+    962,
+    {
+      "640": "/core/studies/ftc-intake-ground-640.webp",
+      "1200": "/core/studies/ftc-intake-ground-1200.webp"
+    }
+  ],
+  "ftc-intake-2dof": [
+    1200,
+    973,
+    {
+      "640": "/core/studies/ftc-intake-2dof-640.webp",
+      "1200": "/core/studies/ftc-intake-2dof-1200.webp"
+    }
+  ],
+  "ftc-shooter": [
+    1089,
+    1200,
+    {
+      "640": "/core/studies/ftc-shooter-640.webp",
+      "1089": "/core/studies/ftc-shooter-1089.webp"
+    }
+  ],
+  "ftc-slides-dual": [
+    943,
+    1200,
+    {
+      "640": "/core/studies/ftc-slides-dual-640.webp",
+      "943": "/core/studies/ftc-slides-dual-943.webp"
+    }
+  ],
+  "ftc-intake-ramp": [
+    1200,
+    1060,
+    {
+      "640": "/core/studies/ftc-intake-ramp-640.webp",
+      "1200": "/core/studies/ftc-intake-ramp-1200.webp"
+    }
+  ],
+  "ftc-final": [
+    1200,
+    900,
+    {
+      "640": "/core/media/ftc-final-640.webp",
+      "1200": "/core/media/ftc-final-1200.webp"
+    }
+  ],
+  "marschair": [
+    2160,
+    1620,
+    {
+      "640": "/core/media/marschair-640.webp",
+      "1200": "/core/media/marschair-1200.webp"
+    }
+  ],
+  "hopper-drawing-iso": [
+    1460,
+    1163,
+    {
+      "640": "/core/media/hopper-drawing-iso-640.webp",
+      "1200": "/core/media/hopper-drawing-iso-1200.webp"
+    }
+  ],
+  "armsim-scene": [
+    640,
+    480,
+    {
+      "640": "/core/media/armsim-scene-640.webp"
+    }
+  ],
+  "so101-0-left": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-0-left-640.webp"
+    }
+  ],
+  "so101-0-right": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-0-right-640.webp"
+    }
+  ],
+  "so101-8-left": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-8-left-640.webp"
+    }
+  ],
+  "so101-8-right": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-8-right-640.webp"
+    }
+  ],
+  "so101-2-left": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-2-left-640.webp"
+    }
+  ],
+  "so101-2-right": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-2-right-640.webp"
+    }
+  ],
+  "so101-23-left": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-23-left-640.webp"
+    }
+  ],
+  "so101-23-right": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-23-right-640.webp"
+    }
+  ],
+  "so101-26-left": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-26-left-640.webp"
+    }
+  ],
+  "so101-26-right": [
+    640,
+    480,
+    {
+      "640": "/core/studies/so101-26-right-640.webp"
+    }
+  ]
+}

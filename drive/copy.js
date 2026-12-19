@@ -2,7 +2,7 @@
 // (The signs print the page's text; these are the interface's.)  {n}, {label} and the like are filled in by say().
 export const T = {
  "skip.page": "Skip 3D drive and read plain page",
- "hero.status": "Looking for an engineering internship for summer 2027.",
+ "hero.status": "Open to full-time robotics roles starting summer 2027.",
  "nav.stops.key": "Stops",
  "nav.stops.title": "Jump to a stop",
  "nav.stops.aria": "Jump to any of the 12 stops",

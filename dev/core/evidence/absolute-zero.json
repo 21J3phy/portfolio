@@ -1,0 +1,25 @@
+{
+  "title": "A bumper we could replace between matches",
+  "parts": [
+    [
+      "The repair was part of the design",
+      "My first bumper was one sculpted piece. It looked clean in CAD and took too long to mount. After a hard hit, that design made it difficult to get the robot back together. The next version wrapped around the chassis and was quicker to swap."
+    ],
+    [
+      "One motor, several rollers",
+      "For a ground intake I chained the rollers to a single motor. That saved wiring and weight. At the roller itself I wanted the shaft to stay rigid and the outside to give a little, so I printed a PLA core and a flexible TPU skin in one job."
+    ],
+    [
+      "What the driver had to do",
+      "Aiming a flywheel shooter by turning the whole robot would have tied the shot to the chassis heading. I put the shooter on a 360° turret. In another mechanism, a two-stage slide and a pivot at the tip let the intake extend and flip out."
+    ],
+    [
+      "Closing the loop",
+      "I wrote the driver and autonomous code in Java. The wheel encoders told me how far the wheels had turned, and the gyro supplied heading. I combined those readings to estimate the robot’s position and used PID feedback to correct its motion. Wheel slip is one way that estimate can drift."
+    ],
+    [
+      "What stayed with me",
+      "I spent four seasons going from Fusion 360 to the shop and back to the field. The bumper is the example I keep coming back to. How fast can someone replace this part after a hit? That’s a design question I can ask before cutting the first piece of aluminum."
+    ]
+  ]
+}

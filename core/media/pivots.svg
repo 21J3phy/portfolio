@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <title>Two tools pivot through separate ports above overlapping workspaces</title>
+  <defs>
+    <linearGradient id="steel"><stop stop-color="#647085"/><stop offset=".27" stop-color="#fff"/><stop offset=".65" stop-color="#ccd4da"/><stop offset="1" stop-color="#515866"/></linearGradient>
+    <linearGradient id="cone" x2=".27" y2="1"><stop stop-color="#244d7d" stop-opacity=".1"/><stop offset="1" stop-color="#4786dd" stop-opacity=".35"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#18283c"/><stop offset="1" stop-color="#080a10"/></radialGradient>
+    <g id="volume" stroke="#86baff" stroke-width="1.2">
+      <path d="M0 0 -118 181 Q-132 245 120 218 Q196 206 173 161 Z" fill="url(#cone)" stroke="none"/>
+      <ellipse cx="28" cy="189" rx="150" ry="43" transform="rotate(-7 28 189)" fill="#225ca8" fill-opacity=".17"/>
+      <path d="M-120 202 0 0 177 168M0 0 8 234M0 0 103 143M0 0 -64 166M0 0 -73 231M0 0 126 210" opacity=".58"/>
+      <g opacity=".6">
+        <ellipse cx="22.4" cy="151.2" rx="120" ry="34.4" transform="rotate(-7 22.4 151.2)"/>
+        <ellipse cx="16.8" cy="113.4" rx="90" ry="25.8" transform="rotate(-7 16.8 113.4)"/>
+        <ellipse cx="11.2" cy="75.6" rx="60" ry="17.2" transform="rotate(-7 11.2 75.6)"/>
+      </g>
+    </g>
+    <g id="tool" transform="rotate(-34)">
+      <rect x="-6" y="-153" width="12" height="326" fill="url(#steel)"/>
+      <rect x="-26" y="-340" width="52" height="200" rx="12" fill="url(#steel)"/>
+      <rect x="-17" y="-148" width="34" height="42" rx="5" fill="url(#steel)"/>
+      <path d="M-26 -160H26M-17 -118H17M-17 -123H17" stroke="#282e38" stroke-width="5"/>
+      <path d="M-26 -171H26" stroke="#ff6437" stroke-width="6"/>
+      <rect x="-8" y="167" width="16" height="19" rx="4" fill="url(#steel)"/>
+      <path d="M-7 206 0 185 7 206" stroke="#eef5ff" stroke-width="4"/>
+    </g>
+    <g id="port"><ellipse rx="35" ry="12" stroke="#fe6539" stroke-width="3"/><circle r="7" fill="#ff653a" stroke="#ffdecc" stroke-width="2"/></g>
+  </defs>
+  <rect width="800" height="480" fill="url(#light)"/>
+  <path d="M0 172H800M0 190H800M0 208H800M137 90 15 280M310 90 282 280M490 90 518 280M663 90 785 280" stroke="#aacdf7" stroke-opacity=".17"/>
+  <g transform="translate(270 190)"><use href="#volume"/><use href="#tool"/><use href="#port"/></g>
+  <g transform="translate(530 190) scale(-1 1)"><use href="#volume"/><use href="#tool"/><use href="#port"/></g>
+  <path d="M270 158v-22m260 22v-22m-260 11h260" stroke="#ff8156" stroke-width="1.5"/>
+</svg>

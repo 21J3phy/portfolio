@@ -1,5 +1,29 @@
 # Nirav Surabhi — personal portfolio
 
+The five main pages and six case studies in `work/` are static HTML. Edit
+`dev/core/content.json` for project summaries, `dev/core/build.py` for shared
+layout, and `dev/core/studies.py` and `dev/core/evidence/` for the articles,
+captions and recorded results. The room replay also reads `data/marsroom-run.json`
+at build time. Run `python3 -B dev/core/build.py` after changes, including new
+posts in `blog/index.html`. Keep the generated HTML with the source.
+Run `python3 -B dev/core/verify.py` to check internal links, search and sharing
+metadata, image sizes and recorded demo data without network access.
+Hosting needs no build step. Serve the repository root to resolve site paths.
+
+`core/site.js` handles the video dialog and old bookmarks. The case studies load
+`core/study.js` and `core/study.css` separately. Text, gallery views and direct
+media links work without scripts. Only add cleared web exports to `core/media/`
+and `core/studies/`. The Tujora geometry is illustrative and the homepage reel
+omits private clips. The two existing résumé URLs and Notes blog remain in place.
+
+## Original driving portfolio
+
+`original.html` retains the driving experience and assets with updated availability,
+research caveats and accessibility fixes.
+The homepage script forwards old tour and free-drive queries and project hashes.
+Vercel also redirects `/playground/drive` to the saved page. The sections below
+describe that original experience.
+
 An ordinary scrolling page with a mountain road behind it. Scrolling drives the car. It's a static site with no
 framework and no build step (three.js, vendored).
 
@@ -20,7 +44,7 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   back in.
 - **Plain page** (`?mode=page`; the road is not loaded at all): the same work as an ordinary scrolling page, given
   the same care. Anyone whose system asks for reduced motion gets this view first, with a line saying why and
-  how to open the road (`window.__page` in the head of `index.html`; `?mode=tour` or `?mode=free` overrides it). The drive's opening frame is its cover; each project sits beside a still of its exhibit taken on the
+  how to open the road (`window.__page` in the head of `original.html`; `?mode=tour` or `?mode=free` overrides it). The drive's opening frame is its cover; each project sits beside a still of its exhibit taken on the
   road (`img/stops/`, captured from the drive itself), alternating sides, with the picture holding its place while
   the write-up scrolls past; things arrive as they are scrolled to; an index runs down the side on a wide screen;
   the last section and the foot are dark. Its rules are the "classic view" block in `site.css`, and it works
@@ -60,7 +84,7 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   anything (`READ` and `seq.read` in `drive/main.js`, from the board's own centre and size: `e.sign`). A drag
   leans the view round it.
 - **Every project opens with three plain lines**, written for someone deciding in a minute whether to read on: the
-  goal (why), what I did, and the result (`<dl class="brief">` in `index.html`). The signs print them, the plain
+  goal (why), what I did, and the result (`<dl class="brief">` in `original.html`). The signs print them, the plain
   page leads with them, and the full technical write-up sits underneath for anyone who wants it.
 - **Most stops get one look; two where there are two different things to see** (the MARS lab's model and its robot,
   the desk's terminal and its phone: `VIEWS` in `drive/exhibits.js`). A stop is only as long as it has things to
@@ -72,7 +96,7 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   paragraph, the first picture and the headline numbers (`makeSign`, `placeSign` in `drive/exhibits.js`). Nothing
   written appears over the road by itself. On a screen taller than it is wide the board is upright (1.8 × 2.4 m
   instead of 2.8 × 1.75 m: `SIGN`), so a phone can fill its width with it. Clicking the sign opens that project's full write-up as a panel; Escape,
-  the ×, a click elsewhere or scrolling on closes it. The write-ups are still ordinary HTML in `index.html`: they
+  the ×, a click elsewhere or scrolling on closes it. The write-ups are still ordinary HTML in `original.html`: they
   are simply not displayed while the road is (`.dest` in `site.css`), and are the whole page when it is not.
 - The car's speed is how fast the film is moving: about 75 mph when it is driving itself, up to 85 mph (`VCAP`) when it
   is hurried, and never more however hard it is scrolled. A stop plays no faster than a jog (`WALKCAP`).
@@ -93,7 +117,7 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   the dash of the Civic it is driven in: moulded black faceplates (`.face`), hard buttons with backlit legends and
   a lamp that lights when they are in (`.key`), liquid-crystal windows for anything that is read (`.lcd`), a knurled
   knob for the sound, a push-button start for the drive, and two dials in a chromed bezel (`.inst`). The speedometer
-  is an SVG in `index.html`: a needle on a hub over a lit scale, revs on the inner arc up to a red line, and a window
+  is an SVG in `original.html`: a needle on a hub over a lit scale, revs on the inner arc up to a red line, and a window
   at the foot of the dial for the gear and the figure. The map is drawn by `drive/minimap.js` as a navigation display
   (the way ahead in orange, what is behind in grey, a compass rim). The loading screen is the same dial with its
   needle climbing as the road loads, over the opening frame out of focus.
@@ -106,7 +130,7 @@ There are three ways to see it, switched by the control at the top (`setMode` in
   MARSChair building at 1:10 replaying a recorded run (`data/marsroom-run.json`) beside the full-size robot and
   furniture, the HOPPER rover at full size replaying a recorded MuJoCo walk and jump (`data/hopper-run.json`), and a
   billboard plotting the 344-neuron Lazy Genius recipe (`data/lazy-recipe.json`).
-- All content is plain HTML in `index.html`. Without WebGL2, without scripts, or with `?page`, the same page shows
+- All content is plain HTML in `original.html`. Without WebGL2, without scripts, or with `?page`, the same page shows
   without the road, write-ups and all. **Everything the interface itself says** (key legends, hints, what is read
   out, the text on the exhibits' own screens) is in `drive/copy.js`.
 - The hero and the foot carry the **Purdue Hackers webring** keys (previous, ring, next:
@@ -151,7 +175,7 @@ There are three ways to see it, switched by the control at the top (`setMode` in
 
 ## Files
 
-- `index.html` — the page: hero, destination cards, dashboard markup. `site.css` — styles.
+- `original.html` — the page: hero, destination cards, dashboard markup. `site.css` — styles.
 - `drive/main.js` — renderer, scroll mapping, car dynamics, camera direction, dashboard, loop.
 - `drive/route.js` — the road's centreline (heading, grade, curvature every 2 m).
 - `drive/world.js` — sky dome, sea, mountainside, pavement, paint, guardrail, boulders, signs, sun.

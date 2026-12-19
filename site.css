@@ -588,3 +588,17 @@ body.atend:not(.reading):not(.no3d) .foot details.credits summary{text-decoratio
 @media(min-width:621px) and (max-width:1180px){#lookhint,#freehint{top:130px}}
 @media(min-width:901px) and (max-width:1160px){#morehint{left:calc(clamp(14px,2vw,28px) + 398px);bottom:calc(clamp(14px,2.4vh,26px) + var(--safe) + 78px);transform:translate(0,12px)}#morehint.on{transform:none}#morehint.on:active{transform:translateY(1.5px)}}
 @media(min-width:621px) and (max-width:900px){#morehint{bottom:calc(clamp(14px,2.4vh,26px) + var(--safe) + 160px)}}
+
+/* Keep the archived tour readable on narrow screens and with reduced motion. */
+#p-contact .k b{color:#ff9a66}
+@media(max-width:360px){
+  .top .brand .lcd{padding-inline:5px}
+  .top .brand b{letter-spacing:.035em;font-size:10px}
+  .top .key{padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media(max-width:380px){
+  .foot .ring .key:not(.ico){font-size:10px;letter-spacing:.03em;padding-inline:6px;white-space:normal;text-align:center}
+}

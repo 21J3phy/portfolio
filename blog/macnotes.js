@@ -58,7 +58,7 @@ export function mountMacNotes(el, posts, opts = {}) {
           <span class="mn-cap mn-glass"><button data-act="ro" aria-label="Lock">${ic('lock')}</button><button data-act="share" aria-label="Share">${ic('share')}</button></span>
           <label class="mn-search mn-glass">${ic('search')}<input type="search" placeholder="Search" aria-label="Search notes" autocomplete="off"></label>
         </div>
-        <div class="mn-scroll"><article class="mn-doc"></article></div>
+        <div class="mn-scroll" tabindex="0" role="region" aria-label="Note text"><article class="mn-doc"></article></div>
       </section>
     </div>
     <div class="mn-toast mn-glass" role="status"></div>

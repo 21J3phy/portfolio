@@ -1,0 +1,27 @@
+{
+  "title": "The robot that lost both arms",
+  "parts": [
+    [
+      "The chair changed the design",
+      "A sled chair on carpet takes an estimated 60 N to start moving and 38 N to keep sliding. I estimated that each arm in my original design could sustain about 15–25 N in a typical pose. The available push depended on how the arm was bent. The mobile base already had drive wheels. I decided to use them.",
+      "I designed a fork that cradles a chair’s rear legs and a dock that fits around a table leg. The front attachment routes the load into an aluminum frame. I priced the attachment at about $989, excluding the base."
+    ],
+    [
+      "A weak spot in the fork",
+      "In my stress model, a 962 N sideways load put the printed tongue right at its limit. I ran a 20 × 40 mm aluminum extrusion through the tongue so the plastic could take the load in compression. The calculated safety factor rose from about 1.0 to 7.1 under that load case."
+    ],
+    [
+      "How the room fills up",
+      "Every table the robot places becomes an obstacle on the next trip. My Hybrid A* planner searches over position and heading. Curved paths let the loaded robot turn without reversing or spinning in place. A feedback controller steers it back toward the planned path as it moves."
+    ],
+    [
+      "Two tests, two different questions",
+      "For one earlier design revision I randomized starting poses, mass and friction in a one-table, two-chair setup. All 100 simulated runs passed. Across those runs the median table position error was 1.68 mm.",
+      "In a separate set of 50 layout runs, the only miss came in a single-table layout on hard floor. The log records a failed route to a chair waypoint and contact between the chair and the robot. A placement score alone would hide that failure."
+    ],
+    [
+      "What I would test on hardware",
+      "I’d start with the smallest useful test. Push a loaded chair across the lab carpet, measure the force and watch whether the rear legs stay seated in the fork through a turn. The attachment is still a CAD design. The simulation cannot settle that question."
+    ]
+  ]
+}

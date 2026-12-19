@@ -1,0 +1,197 @@
+{
+  "intro": "I build robots and the software that moves them. I co-founded Tujora to build Bark, a benchmark for surgical robots. I study mechanical engineering at Purdue and work in the MARS Lab.",
+  "bio": [
+    "I used to build bikes from the frame up at The Bike Lane. Around the same time, I was captaining a robotics team, machining parts and writing the code that drove them. I still like working on both sides of that boundary.",
+    "At I3 Simulations, I helped prototype haptic hardware for medical training. Now I’m co-founder and COO of Tujora. We’ve spoken with teams at more than 30 hospitals, and two robot makers have agreed to pilot Bark, our surgical robotics benchmark. I build the simulation tests and reporting software. At Purdue, I work with Prof. Yu She in the MARS Lab and design a lunar rover with our RASC-AL team.",
+    "I play classical guitar and organize concerts at senior centers."
+  ],
+  "availability": "I’m open to a full-time robotics role starting in summer 2027. I’d also consider an internship with a project I can own from design through testing.",
+  "work": {
+    "marschair": {
+      "name": "MARSChair",
+      "role": "Purdue MARS Lab · Mechanical design and autonomy",
+      "short": "I designed the attachment and wrote the motion planner. The robot completed 49 of 50 room layouts in simulation.",
+      "lead": "I wanted one robot to set up a conference room. I designed an attachment for a Fetch Freight base and wrote the software that plans and tracks each move. In simulation, the robot finished 49 of 50 full room layouts."
+    },
+    "tujora": {
+      "name": "Tujora",
+      "role": "Co-founder and COO · Surgical robotics",
+      "short": "We’ve spoken with teams at 30+ hospitals. Two robot makers have agreed to pilot Bark, our surgical robotics benchmark.",
+      "lead": "I co-founded Tujora to help hospitals compare surgical robots. I built Bark’s simulation tests in MuJoCo and wrote the software that turns each run into a report.",
+      "progress": [
+        [
+          "30+",
+          "hospitals we’ve spoken with"
+        ],
+        [
+          "2",
+          "robot makers agreed to pilot Bark"
+        ]
+      ],
+      "page_title": "Bark at Tujora · Surgical robotics benchmark",
+      "share_alt": "Bark simulation of a generic surgical instrument pivoting through a map of reachable directions"
+    },
+    "absolute-zero": {
+      "name": "Absolute Zero",
+      "role": "FIRST Tech Challenge · Team 12096",
+      "short": "Four seasons building competition robots, from machined aluminum to Java controls.",
+      "lead": "Our team needed a robot we could repair on a competition schedule. Over four seasons as captain, I designed the mechanisms, built the hardware and wrote our control software. We advanced to the Chesapeake championship."
+    },
+    "hopper": {
+      "name": "HOPPER",
+      "role": "Purdue RASC-AL · CAD and simulation",
+      "short": "A jumping lunar rover. The selected design jumped 2.31 m in simulation.",
+      "lead": "Our Purdue team wanted a rover that could cross gaps on rough lunar terrain. I built a pipeline that generates CAD and a physics model from the same dimensions. The selected design jumped 2.31 m forward in a lunar-gravity simulation."
+    },
+    "so-101": {
+      "name": "SO-101",
+      "role": "Independent research · Machine learning",
+      "short": "A vision-language model and stereo cameras located targets within 2 cm in 93.7% of familiar simulated scenes in the better run.",
+      "lead": "I wanted to turn a description like “the red cube left of the bowl” into a 3D target. I trained a model to point in an image and used stereo geometry to estimate depth. In the better of two runs, 93.7% of predictions landed within 2 cm on familiar simulated scene types."
+    },
+    "vortex": {
+      "name": "Vortex propulsion",
+      "role": "First author · IEEE EngiTek 2025",
+      "short": "A wind rig, a freely pivoting fin and a question that started with my Civic.",
+      "lead": "I wondered whether the swirling air behind my car could do useful work. I built a rig to test a pivoting fin in the wake of a cylinder. The carriage moved into the airflow in all 20 trials with the cylinder and fin together."
+    }
+  },
+  "archive": {
+    "software": {
+      "title": "Software I’ve shipped",
+      "items": [
+        {
+          "id": "enginesound",
+          "name": "EngineSound",
+          "text": "I built a Mac app that calculates engine sound from gas flow and moving parts. Change gear or lift off the throttle to hear the model respond.",
+          "url": "https://github.com/21J3phy/enginesound"
+        },
+        {
+          "id": "spareme",
+          "name": "SpareMe",
+          "text": "I made an iPhone app that waits on hold and handles phone menus. You can follow the transcript, give it instructions or take the call yourself.",
+          "url": "https://apps.apple.com/us/app/spareme-ai-phone-delegate/id6793629023"
+        },
+        {
+          "id": "charya",
+          "name": "Charya",
+          "text": "I built a Mac app that learns which windows I open together and prepares my workspace. A counting model makes its choices easy to inspect.",
+          "url": "https://getcharya.com"
+        },
+        {
+          "id": "chad-vs-chud",
+          "name": "Chad vs. Chud",
+          "text": "I built a live webcam game, from the WebRTC matchmaker to the vision service and tournament brackets. It’s retired.",
+          "url": ""
+        },
+        {
+          "id": "silk",
+          "name": "Silk",
+          "text": "I built a way for two people’s AI agents to exchange messages after their owners approve the connection.",
+          "url": "https://github.com/21J3phy/silk"
+        },
+        {
+          "id": "oh",
+          "name": "Oh",
+          "text": "I made a tool that searches past coding sessions for the reason behind a change and points back to the original discussion.",
+          "url": "https://github.com/21J3phy/Oh"
+        },
+        {
+          "id": "deadlinefloat",
+          "name": "DeadlineFloat",
+          "text": "I put my calendar along the edge of the Mac display. The needle shows where I am in the day, and dragging an event reschedules it.",
+          "url": "https://deadlinefloat.vercel.app"
+        },
+        {
+          "id": "khali",
+          "name": "Khali",
+          "text": "I co-founded a short-form news app that keeps a story’s main claim and original reporting one tap apart.",
+          "url": "https://apps.apple.com/us/app/khali/id6759009203"
+        },
+        {
+          "id": "hammercard",
+          "name": "HammerCard",
+          "text": "Soumil Bhandari and I made tap-to-share contact cards for Purdue students. I built the payment flow and the system that publishes each card.",
+          "url": "https://hammercard.org"
+        },
+        {
+          "id": "omarchy-widgets",
+          "name": "Omarchy widgets",
+          "text": "I built a toaster-shaped focus timer and a companion utility that keeps a laptop awake while coding agents are running.",
+          "url": "https://github.com/21J3phy/omarchy-pomodoro"
+        },
+        {
+          "id": "b2alpha",
+          "name": "b2alpha",
+          "text": "I co-founded a project that used DNS to help software agents find each other and exchange messages securely. It’s retired.",
+          "url": ""
+        },
+        {
+          "id": "predictionview",
+          "name": "PredictionView",
+          "text": "I wrote the backend for a prediction-market dashboard using Express, Prisma and PostgreSQL. The project is retired.",
+          "url": ""
+        }
+      ]
+    },
+    "experiments": {
+      "title": "Research and experiments",
+      "items": [
+        {
+          "id": "lazy-genius",
+          "name": "Lazy Genius",
+          "text": "I edited 344 neurons during the first six tokens of a language model’s answer. The answers averaged 37% fewer words, though both blind tests missed one preset requirement.",
+          "url": "https://github.com/21J3phy/lazy-genius-qwen"
+        },
+        {
+          "id": "self-steer",
+          "name": "Self-steer",
+          "text": "I let a language model switch its own edits on and off. Its answers got shorter, but it lost 13 percentage points of core accuracy in the self-directed condition.",
+          "url": "https://github.com/21J3phy/self-steer"
+        },
+        {
+          "id": "zantine",
+          "name": "Zantine",
+          "text": "Pranav Divichenchu and I built a game that tests whether agents can finish shared tasks while some players secretly sabotage the team.",
+          "url": "https://github.com/21J3phy/zantine"
+        },
+        {
+          "id": "resistance-trainer",
+          "name": "Resistance trainer",
+          "text": "I tried three ways to make a portable exercise machine. A geared motor on drawer slides gave the most useful result, a repeatable force curve controlled by an Arduino.",
+          "url": "/motor-resistance-poster.pdf"
+        },
+        {
+          "id": "lego-vacuum-engine",
+          "name": "LEGO vacuum engine",
+          "text": "I built a single-cylinder engine powered by a vacuum cleaner. The valve runs a quarter turn out of phase with the crank, and the flywheel carries the piston through each changeover.",
+          "url": ""
+        },
+        {
+          "id": "truss-bridge",
+          "name": "Truss bridge",
+          "text": "For Science Olympiad I thinned the struts and arched the top beam to see how much load a lighter bridge could carry.",
+          "url": ""
+        },
+        {
+          "id": "electric-vehicle",
+          "name": "Electric vehicle",
+          "text": "I used an encoder and a feedback controller to make a model car accelerate, brake and stop at a target distance.",
+          "url": ""
+        },
+        {
+          "id": "formula-sae",
+          "name": "Formula SAE",
+          "text": "I joined Purdue’s vehicle team and completed its CAD design onboarding sprint.",
+          "url": ""
+        },
+        {
+          "id": "driving-portfolio",
+          "name": "Driving portfolio",
+          "text": "I built an interactive road with a stop for each project. It also gave me an excuse to put my white Civic on the internet.",
+          "url": "/original.html?mode=tour"
+        }
+      ]
+    }
+  }
+}

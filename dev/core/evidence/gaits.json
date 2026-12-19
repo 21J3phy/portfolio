@@ -1,0 +1,74 @@
+[
+  {
+    "slope_deg": 0,
+    "gait": "tripod",
+    "speed_m_s": 0.502,
+    "energy_J_m": 233
+  },
+  {
+    "slope_deg": 0,
+    "gait": "two at a time",
+    "speed_m_s": 0.307,
+    "energy_J_m": 251
+  },
+  {
+    "slope_deg": 0,
+    "gait": "one at a time",
+    "speed_m_s": 0.123,
+    "energy_J_m": 310
+  },
+  {
+    "slope_deg": 10,
+    "gait": "tripod",
+    "speed_m_s": 0.494,
+    "energy_J_m": 310
+  },
+  {
+    "slope_deg": 10,
+    "gait": "two at a time",
+    "speed_m_s": 0.304,
+    "energy_J_m": 318
+  },
+  {
+    "slope_deg": 10,
+    "gait": "one at a time",
+    "speed_m_s": 0.122,
+    "energy_J_m": 380
+  },
+  {
+    "slope_deg": 20,
+    "gait": "tripod",
+    "speed_m_s": 0.456,
+    "energy_J_m": 408
+  },
+  {
+    "slope_deg": 20,
+    "gait": "two at a time",
+    "speed_m_s": 0.292,
+    "energy_J_m": 418
+  },
+  {
+    "slope_deg": 20,
+    "gait": "one at a time",
+    "speed_m_s": 0.119,
+    "energy_J_m": 481
+  },
+  {
+    "slope_deg": 30,
+    "gait": "tripod",
+    "speed_m_s": 0.379,
+    "energy_J_m": 615
+  },
+  {
+    "slope_deg": 30,
+    "gait": "two at a time",
+    "speed_m_s": 0.229,
+    "energy_J_m": 675
+  },
+  {
+    "slope_deg": 30,
+    "gait": "one at a time",
+    "speed_m_s": 0.11,
+    "energy_J_m": 661
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "title": "Bark, a benchmark for surgical robots",
+  "parts": [
+    [
+      "What does “reach” mean?",
+      "A hospital comparing two robots might start with arm length. But once the instrument passes through a fixed opening, the question changes. Can the tip reach the same spot from two different angles?",
+      "Our first project, Joy, simulated where to place a robot for a procedure. With Bark, we hold the opening fixed and test one capability at a time."
+    ],
+    [
+      "Reverse engineering the arm",
+      "I wanted to see how much of a robot’s motion we could reconstruct without its CAD files. I used AI agents to search 5,725 patent documents for joint limits, link lengths and instrument dimensions. We compared the designs with FDA summaries and linked each published value to its source.",
+      "One patent gave us rotation limits for all eight joints but left out the distance between the shoulder and elbow. That length changes the workspace, so we recorded our estimate alongside the values we could cite.",
+      "We built and ran draft models of 12 surgical robots this way. The models rely heavily on estimates and still need human review."
+    ],
+    [
+      "From a model to a report",
+      "My MuJoCo tests search for joint positions that keep the shaft aligned with the opening. For each direction, Bark checks joint limits and self-collisions, then records how far the tip can travel.",
+      "I built the reporting software to save the robot model version and test version with every result. That lets us trace a change in reach back to a new arm design or a change in the test."
+    ],
+    [
+      "How the two pilots will work",
+      "Each robot maker will supply its own model, including joint limits and instrument geometry. We’ll run the same tests on both models and give each team a private report for its robot.",
+      "We still need to check the simulation against physical measurements. These tests don’t measure clinical outcomes."
+    ]
+  ]
+}

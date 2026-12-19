@@ -1,0 +1,24 @@
+{
+  "title": "Teaching a robot where to point",
+  "parts": [
+    [
+      "What should the model predict?",
+      "My first direct approach asked a vision-language model to return three coordinates in the robot’s frame. In an early one-epoch study it hit the 2 cm threshold just 16% of the time. On the same development set, asking it to point in the left image and recovering depth with stereo reached 52.6%."
+    ],
+    [
+      "Training on a table I could reset",
+      "I generated 4,000 scenes in MuJoCo. The simulator supplied a pair of camera views and the target’s exact location. I projected the top center of the requested object into the left image to get the answer for each instruction.",
+      "On Kaggle T4 GPUs, I loaded Qwen2-VL-2B in four bits and trained about 4.36 million adapter parameters with QLoRA. I ran six passes through the data. Validation selected the fifth checkpoint in both runs.",
+      "Qwen2-VL-2B is a vision and language model with roughly two billion parameters. QLoRA let me keep its compressed weights fixed while learning small updates for the pointing task."
+    ],
+    [
+      "A harder test",
+      "I froze the evaluation sets before scoring. The two runs scored 93.7% and 91.7% on familiar scene types. On unfamiliar scenes those results fell to 69.4% and 66.2%. The drop matters more to deployment than the difference between the two training runs."
+    ],
+    [
+      "Was reinforcement learning worth it?",
+      "I tried Group Relative Policy Optimization (GRPO), sampling groups of possible answers and rewarding smaller 3D errors. From a weak starting model, continued supervised training won by about 21 percentage points under the chosen step budgets. At equal prompt counts the result was inconclusive.",
+      "Starting from the stronger checkpoint, none of the four continuations beat it on validation. I couldn’t establish an additional gain from reinforcement learning. The next test is to measure actual reaching error once camera calibration, joint limits and mechanical play enter the picture."
+    ]
+  ]
+}

@@ -29,7 +29,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const clock = (h, m) => `${h % 12 || 12}:${String(m).padStart(2, '0')}`;
 
 /** Is the viewer on a phone? Then the blog is the iPhone app; otherwise the Mac one. */
-export const onPhone = () => (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700) || innerWidth < 600;
+export const onPhone = () => (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700) || innerWidth <= 760;
 
 export function readPosts(root = document) {
   return [...root.querySelectorAll('article[data-post]')].map(a => {
@@ -94,7 +94,7 @@ export function mountNotes(el, posts, opts = {}) {
           <button class="nt-circle nt-glass" data-act="compose" aria-label="New note">${icon('compose')}</button></div>
       </section>
       <section class="nt-view nt-note" aria-label="Note">
-        <div class="nt-scroll"><article class="nt-doc"></article></div>
+        <div class="nt-scroll" tabindex="0" role="region" aria-label="Note text"><article class="nt-doc"></article></div>
         <div class="nt-bar nt-top"><button class="nt-circle nt-glass" data-act="back" aria-label="Notes">${icon('back')}</button><span class="sp"></span>
           <span class="nt-pill nt-glass"><button data-act="share" aria-label="Share">${icon('share')}</button><button data-act="menu" aria-label="More">${icon('more')}</button></span></div>
         <div class="nt-edge-b"></div>

@@ -1,0 +1,21 @@
+{
+  "title": "Can a fin move into the wind?",
+  "parts": [
+    [
+      "Borrowing a question from fish",
+      "A trout can hold position in the wake of a rock by moving with the alternating vortices it sheds. I wanted to see whether a rigid fin could respond to a similar pattern in air without a motor driving it."
+    ],
+    [
+      "A carriage on a rail",
+      "I printed a symmetric NACA 0012 fin with a 60 mm chord and a 178 mm span. I mounted it vertically on a bearing so it could pivot freely. The assembly rode on an MGN7 linear rail. A leaf blower supplied the air and a cylinder upstream of the fin shed alternating vortices."
+    ],
+    [
+      "Take one part away",
+      "With the cylinder removed, the wind pushed the fin and carriage backward by 20 cm. With the fin removed, the carriage stayed put. With both installed, the carriage pressed forward against the sensor. I ran twenty 30-second trials of that configuration."
+    ],
+    [
+      "What I’d measure next",
+      "The direction of motion is the clearest observation from this rig. To quantify the effect more reliably, I’d repeat the experiment with a calibrated force balance and record the flow around the fin. A vehicle test would also have to account for the drag of whatever creates the wake."
+    ]
+  ]
+}
