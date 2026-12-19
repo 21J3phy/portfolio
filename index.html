@@ -70,10 +70,22 @@
 <footer id="contact">
   <a href="mailto:niravsurabhi@gmail.com">niravsurabhi@gmail.com</a>
   <div><a href="/original.html?mode=tour">Driving tour</a><a href="https://github.com/21J3phy">GitHub ↗</a><a href="https://www.linkedin.com/in/niravss">LinkedIn ↗</a> <a href="/Resume.pdf">Résumé <span aria-hidden="true">↗</span></a> <a href="/contact/">Contact</a></div>
-  <nav aria-label="Purdue Hackers webring">
-    <a href="https://ring.purduehackers.com/prev" aria-label="Previous site">←</a>
-    <a href="https://ring.purduehackers.com/">Purdue Hackers webring</a>
-    <a href="https://ring.purduehackers.com/next" aria-label="Next site">→</a>
+  <nav class="webring" aria-label="Purdue Hackers webring">
+    <svg viewBox="0 0 360 80" aria-hidden="true" fill="none" stroke="currentColor">
+      <path id="belt" d="M40 8h280a32 32 0 0 1 0 64H40a32 32 0 0 1 0-64Z"/>
+      <use class="teeth" href="#belt" stroke-width="4" stroke-dasharray="5 5"/>
+      <defs><g id="pulley">
+        <circle r="29" stroke-width="5" stroke-dasharray="5.11 4"/>
+        <circle r="27" stroke-width="2"/>
+        <circle r="21" stroke-width="1"/>
+        <circle r="24" stroke-width="2" stroke-dasharray="0.5 18.35" stroke-linecap="round"/>
+      </g></defs>
+      <g transform="translate(40 40)"><use href="#pulley"/></g>
+      <g transform="translate(320 40)"><use href="#pulley"/></g>
+    </svg>
+    <a href="https://ring.purduehackers.com/prev" aria-label="Previous site in the webring">←</a>
+    <a href="https://ring.purduehackers.com/">Purdue Hackers <span>webring</span></a>
+    <a href="https://ring.purduehackers.com/next" aria-label="Next site in the webring">→</a>
   </nav>
 </footer>
 <dialog id="stage" aria-labelledby="film-title" aria-describedby="film-description">
